@@ -674,6 +674,7 @@ export type Database = {
           observations: number
         }[]
       }
+      editable_org_ids: { Args: never; Returns: string[] }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -684,7 +685,7 @@ export type Database = {
       is_staff: { Args: never; Returns: boolean }
     }
     Enums: {
-      app_role: "super_admin" | "consultant" | "business_owner"
+      app_role: "super_admin" | "consultant" | "business_owner" | "staff"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -812,7 +813,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["super_admin", "consultant", "business_owner"],
+      app_role: ["super_admin", "consultant", "business_owner", "staff"],
     },
   },
 } as const

@@ -22,6 +22,13 @@
       "when": 1795944110474,
       "tag": "0002_restrict_scoring_versions_read",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795946551282,
+      "tag": "0003_tenant_permissions_sprint_one",
+      "breakpoints": true
     }
   ]
 }
