@@ -12,7 +12,8 @@ describe.skipIf(!dbAvailable)('Express live database rules (rollback-only fixtur
  beforeAll(() => {
   const url = process.env['EXPRESS_TEST_DATABASE_URL'];
   if (!url) throw new Error('Database test connection is required');
-  const sql = readFileSync('src/test/express-database.sql', 'utf8');
+  const sql = ['express-database.sql', 'express-child-security.sql', 'express-progress.sql']
+   .map(file => readFileSync(`src/test/${file}`, 'utf8')).join('\n');
   const run = spawnSync('psql', [url, '-X', '-v', 'ON_ERROR_STOP=1'], { input: sql, encoding: 'utf8' });
   const output = `${run.stdout ?? ''}\n${run.stderr ?? ''}`.split(url).join('[private connection]');
   if (run.status !== 0) throw new Error(`Express database tests failed: ${output}`);
@@ -29,8 +30,10 @@ describe.skipIf(!dbAvailable)('Express live database rules (rollback-only fixtur
   ['sales_marketing', 10, 4], ['customer_experience', 10, 4], ['hr_culture', 10, 3], ['management_growth', 10, 3],
  ]));
  it('validates exactly 30 rollback-only criteria', () => expect(results['fixture_criteria_count']).toBe(30));
+ it('contains exactly 30 approved production criteria', () => expect(results['approved_production_criteria']).toBe(30));
  it('blocks assessments before the approved methodology is ready', () => expect(results['unready_methodology_blocked']).toBe(true));
  it('accepts integer scores 0–4 and rejects out-of-range/fractional answers', () => expect(results['score_bounds']).toEqual([0, 4]));
+ it('persists all five approved answer values', () => expect(results['all_five_answers']).toEqual([0, 1, 2, 3, 4]));
  it('prevents duplicate assessment/criterion answers', () => expect(results['duplicates_denied']).toBe(true));
  it('rejects caller-supplied creator identity', () => expect(results['creator_forgery_denied']).toBe(true));
  it('allows organization owners to create and save their assessments', () => expect(results['business_owner_authorized']).toBe(true));
