@@ -1,4 +1,8 @@
 # FOOD BIZ SCORE MVP
+- [ ] Phase 3: reuse inspected Express RPC and official versioned definitions
+- [ ] Phase 3: introduction, category answers, saved drafts, review and immutable results
+- [ ] Phase 3: separate dashboard product entries and Express history
+- [ ] Phase 3: live scoring/security, signed-in workflow/mobile and Professional regression tests; completion report
 - [x] Phase 2: incorporate universal Version 1.1 categories, Q01–Q30 identifiers and 12 business types without changing Professional
 - [x] Phase 2: verify business type does not change universal scoring
 - [x] Phase 2: confirm isolated Express database migration plan

@@ -39,3 +39,5 @@ use the editor.
 - Express assessments use separate versioned quick_* tables and an authorized atomic database save function; this keeps Professional scoring and historical records independent.
 - Express definitions are append-only and sealed when assessments reference them, while answer writes lock the parent assessment; this preserves historical methodology and prevents edits racing completion.
 - Express report reservations remain locked with null storage paths until a later verified entitlement workflow; this prevents premature paid-report access.
+- Express UI reads versioned definitions and stored results through authenticated server functions and saves only via the existing atomic RPC; browser calculations are limited to progress and sorting actual result categories.
+- Express history and assessment/result routes stay separate from Professional, and draft navigation saves before changing categories; this avoids merged histories and lost in-page progress.

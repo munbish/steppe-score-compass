@@ -18,10 +18,12 @@ import { Route as AuthenticatedAssessmentsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedBenchmarksRouteImport } from './routes/_authenticated/benchmarks'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedExpressAssessmentRouteImport } from './routes/_authenticated/express-assessment'
 import { Route as AuthenticatedOrganizationsRouteImport } from './routes/_authenticated/organizations'
 import { Route as AuthenticatedRecommendationsRouteImport } from './routes/_authenticated/recommendations'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedExpressResultsIdRouteImport } from './routes/_authenticated/express-results.$id'
 import { Route as AuthenticatedReportIdRouteImport } from './routes/_authenticated/report.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -69,6 +71,12 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedExpressAssessmentRoute =
+  AuthenticatedExpressAssessmentRouteImport.update({
+    id: '/express-assessment',
+    path: '/express-assessment',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOrganizationsRoute =
   AuthenticatedOrganizationsRouteImport.update({
     id: '/organizations',
@@ -91,6 +99,12 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedExpressResultsIdRoute =
+  AuthenticatedExpressResultsIdRouteImport.update({
+    id: '/express-results/$id',
+    path: '/express-results/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedReportIdRoute = AuthenticatedReportIdRouteImport.update({
   id: '/report/$id',
   path: '/report/$id',
@@ -106,10 +120,12 @@ export interface FileRoutesByFullPath {
   '/benchmarks': typeof AuthenticatedBenchmarksRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/express-assessment': typeof AuthenticatedExpressAssessmentRoute
   '/organizations': typeof AuthenticatedOrganizationsRoute
   '/recommendations': typeof AuthenticatedRecommendationsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/express-results/$id': typeof AuthenticatedExpressResultsIdRoute
   '/report/$id': typeof AuthenticatedReportIdRoute
 }
 export interface FileRoutesByTo {
@@ -121,10 +137,12 @@ export interface FileRoutesByTo {
   '/benchmarks': typeof AuthenticatedBenchmarksRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/express-assessment': typeof AuthenticatedExpressAssessmentRoute
   '/organizations': typeof AuthenticatedOrganizationsRoute
   '/recommendations': typeof AuthenticatedRecommendationsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/express-results/$id': typeof AuthenticatedExpressResultsIdRoute
   '/report/$id': typeof AuthenticatedReportIdRoute
 }
 export interface FileRoutesById {
@@ -138,10 +156,12 @@ export interface FileRoutesById {
   '/_authenticated/benchmarks': typeof AuthenticatedBenchmarksRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/express-assessment': typeof AuthenticatedExpressAssessmentRoute
   '/_authenticated/organizations': typeof AuthenticatedOrganizationsRoute
   '/_authenticated/recommendations': typeof AuthenticatedRecommendationsRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/express-results/$id': typeof AuthenticatedExpressResultsIdRoute
   '/_authenticated/report/$id': typeof AuthenticatedReportIdRoute
 }
 export interface FileRouteTypes {
@@ -155,10 +175,12 @@ export interface FileRouteTypes {
     | '/benchmarks'
     | '/crm'
     | '/dashboard'
+    | '/express-assessment'
     | '/organizations'
     | '/recommendations'
     | '/reports'
     | '/settings'
+    | '/express-results/$id'
     | '/report/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -170,10 +192,12 @@ export interface FileRouteTypes {
     | '/benchmarks'
     | '/crm'
     | '/dashboard'
+    | '/express-assessment'
     | '/organizations'
     | '/recommendations'
     | '/reports'
     | '/settings'
+    | '/express-results/$id'
     | '/report/$id'
   id:
     | '__root__'
@@ -186,10 +210,12 @@ export interface FileRouteTypes {
     | '/_authenticated/benchmarks'
     | '/_authenticated/crm'
     | '/_authenticated/dashboard'
+    | '/_authenticated/express-assessment'
     | '/_authenticated/organizations'
     | '/_authenticated/recommendations'
     | '/_authenticated/reports'
     | '/_authenticated/settings'
+    | '/_authenticated/express-results/$id'
     | '/_authenticated/report/$id'
   fileRoutesById: FileRoutesById
 }
@@ -265,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/express-assessment': {
+      id: '/_authenticated/express-assessment'
+      path: '/express-assessment'
+      fullPath: '/express-assessment'
+      preLoaderRoute: typeof AuthenticatedExpressAssessmentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/organizations': {
       id: '/_authenticated/organizations'
       path: '/organizations'
@@ -293,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/express-results/$id': {
+      id: '/_authenticated/express-results/$id'
+      path: '/express-results/$id'
+      fullPath: '/express-results/$id'
+      preLoaderRoute: typeof AuthenticatedExpressResultsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/report/$id': {
       id: '/_authenticated/report/$id'
       path: '/report/$id'
@@ -309,10 +349,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBenchmarksRoute: typeof AuthenticatedBenchmarksRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedExpressAssessmentRoute: typeof AuthenticatedExpressAssessmentRoute
   AuthenticatedOrganizationsRoute: typeof AuthenticatedOrganizationsRoute
   AuthenticatedRecommendationsRoute: typeof AuthenticatedRecommendationsRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedExpressResultsIdRoute: typeof AuthenticatedExpressResultsIdRoute
   AuthenticatedReportIdRoute: typeof AuthenticatedReportIdRoute
 }
 
@@ -322,10 +364,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBenchmarksRoute: AuthenticatedBenchmarksRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedExpressAssessmentRoute: AuthenticatedExpressAssessmentRoute,
   AuthenticatedOrganizationsRoute: AuthenticatedOrganizationsRoute,
   AuthenticatedRecommendationsRoute: AuthenticatedRecommendationsRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedExpressResultsIdRoute: AuthenticatedExpressResultsIdRoute,
   AuthenticatedReportIdRoute: AuthenticatedReportIdRoute,
 }
 
