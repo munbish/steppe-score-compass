@@ -36,3 +36,6 @@ use the editor.
 - Team directories use the authorized minimal-contact database function, never broader profiles SELECT policies, to protect personal contact fields.
 - Prospective consulting projects inherit access from their linked CRM lead; consultant lead ownership can only be claimed from unassigned to self, preventing private-lead disclosure by reassignment.
 - Browser roles cannot mutate audit logs or recommendations or use table-management privileges; trusted database triggers and verified server processes are the write boundary.
+- Express assessments use separate versioned quick_* tables and an authorized atomic database save function; this keeps Professional scoring and historical records independent.
+- Express definitions are append-only and sealed when assessments reference them, while answer writes lock the parent assessment; this preserves historical methodology and prevents edits racing completion.
+- Express report reservations remain locked with null storage paths until a later verified entitlement workflow; this prevents premature paid-report access.

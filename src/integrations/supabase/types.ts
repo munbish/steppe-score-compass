@@ -585,6 +585,316 @@ export type Database = {
         }
         Relationships: []
       }
+      quick_assessment_answers: {
+        Row: {
+          answer_score: number
+          answered_at: string
+          assessment_id: string
+          created_at: string
+          criterion_id: string
+          id: string
+          scoring_version: string
+          updated_at: string
+        }
+        Insert: {
+          answer_score: number
+          answered_at?: string
+          assessment_id: string
+          created_at?: string
+          criterion_id: string
+          id?: string
+          scoring_version: string
+          updated_at?: string
+        }
+        Update: {
+          answer_score?: number
+          answered_at?: string
+          assessment_id?: string
+          created_at?: string
+          criterion_id?: string
+          id?: string
+          scoring_version?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_assessment_answers_assessment_id_scoring_version_fkey"
+            columns: ["assessment_id", "scoring_version"]
+            isOneToOne: false
+            referencedRelation: "quick_assessments"
+            referencedColumns: ["id", "scoring_version"]
+          },
+          {
+            foreignKeyName: "quick_assessment_answers_criterion_id_scoring_version_fkey"
+            columns: ["criterion_id", "scoring_version"]
+            isOneToOne: false
+            referencedRelation: "quick_scoring_criteria"
+            referencedColumns: ["id", "scoring_version"]
+          },
+        ]
+      }
+      quick_assessments: {
+        Row: {
+          branch_count: number | null
+          business_name: string
+          business_type: string
+          completed_at: string | null
+          created_at: string
+          current_question: number
+          employee_count: number | null
+          id: string
+          location: string | null
+          organization_id: string
+          scoring_version: string
+          started_at: string
+          status: string
+          updated_at: string
+          user_id: string
+          years_in_operation: number | null
+        }
+        Insert: {
+          branch_count?: number | null
+          business_name: string
+          business_type: string
+          completed_at?: string | null
+          created_at?: string
+          current_question?: number
+          employee_count?: number | null
+          id?: string
+          location?: string | null
+          organization_id: string
+          scoring_version?: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          years_in_operation?: number | null
+        }
+        Update: {
+          branch_count?: number | null
+          business_name?: string
+          business_type?: string
+          completed_at?: string | null
+          created_at?: string
+          current_question?: number
+          employee_count?: number | null
+          id?: string
+          location?: string | null
+          organization_id?: string
+          scoring_version?: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          years_in_operation?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_assessments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quick_assessments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quick_report_records: {
+        Row: {
+          assessment_id: string
+          created_at: string
+          generated_at: string | null
+          id: string
+          report_status: string
+          report_storage_path: string | null
+          report_version: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          assessment_id: string
+          created_at?: string
+          generated_at?: string | null
+          id?: string
+          report_status?: string
+          report_storage_path?: string | null
+          report_version: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assessment_id?: string
+          created_at?: string
+          generated_at?: string | null
+          id?: string
+          report_status?: string
+          report_storage_path?: string | null
+          report_version?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_report_records_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "quick_assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quick_report_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quick_score_results: {
+        Row: {
+          assessment_id: string
+          calculated_at: string
+          calculation_version: string
+          category_scores: Json
+          created_at: string
+          id: string
+          maturity_level: string
+          total_score: number
+          updated_at: string
+        }
+        Insert: {
+          assessment_id: string
+          calculated_at?: string
+          calculation_version: string
+          category_scores: Json
+          created_at?: string
+          id?: string
+          maturity_level: string
+          total_score: number
+          updated_at?: string
+        }
+        Update: {
+          assessment_id?: string
+          calculated_at?: string
+          calculation_version?: string
+          category_scores?: Json
+          created_at?: string
+          id?: string
+          maturity_level?: string
+          total_score?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_score_results_assessment_id_calculation_version_fkey"
+            columns: ["assessment_id", "calculation_version"]
+            isOneToOne: false
+            referencedRelation: "quick_assessments"
+            referencedColumns: ["id", "scoring_version"]
+          },
+        ]
+      }
+      quick_scoring_categories: {
+        Row: {
+          category_code: string
+          created_at: string
+          description_mn: string
+          display_order: number
+          expected_criteria: number
+          id: string
+          is_active: boolean
+          name_en: string
+          name_mn: string
+          scoring_version: string
+          updated_at: string
+          weight: number
+        }
+        Insert: {
+          category_code: string
+          created_at?: string
+          description_mn: string
+          display_order: number
+          expected_criteria: number
+          id?: string
+          is_active?: boolean
+          name_en: string
+          name_mn: string
+          scoring_version: string
+          updated_at?: string
+          weight: number
+        }
+        Update: {
+          category_code?: string
+          created_at?: string
+          description_mn?: string
+          display_order?: number
+          expected_criteria?: number
+          id?: string
+          is_active?: boolean
+          name_en?: string
+          name_mn?: string
+          scoring_version?: string
+          updated_at?: string
+          weight?: number
+        }
+        Relationships: []
+      }
+      quick_scoring_criteria: {
+        Row: {
+          category_id: string
+          created_at: string
+          criterion_code: string
+          display_order: number
+          explanation_mn: string
+          id: string
+          is_active: boolean
+          question_mn: string
+          scoring_guidance: Json
+          scoring_version: string
+          updated_at: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          criterion_code: string
+          display_order: number
+          explanation_mn: string
+          id?: string
+          is_active?: boolean
+          question_mn: string
+          scoring_guidance: Json
+          scoring_version: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          criterion_code?: string
+          display_order?: number
+          explanation_mn?: string
+          id?: string
+          is_active?: boolean
+          question_mn?: string
+          scoring_guidance?: Json
+          scoring_version?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_scoring_criteria_category_id_scoring_version_fkey"
+            columns: ["category_id", "scoring_version"]
+            isOneToOne: false
+            referencedRelation: "quick_scoring_categories"
+            referencedColumns: ["id", "scoring_version"]
+          },
+        ]
+      }
       recommendations: {
         Row: {
           assessment_id: string
@@ -797,11 +1107,15 @@ export type Database = {
       }
       is_staff: { Args: never; Returns: boolean }
       managed_org_ids: { Args: never; Returns: string[] }
+      quick_assert_version: { Args: { _version: string }; Returns: undefined }
+      quick_authorized_org_ids: { Args: never; Returns: string[] }
+      quick_maturity_level: { Args: { _score: number }; Returns: string }
       ratio_value: {
         Args: { a: number; b: number; m?: number }
         Returns: number
       }
       save_assessment_bundle: { Args: { _payload: Json }; Returns: string }
+      save_quick_assessment: { Args: { _payload: Json }; Returns: string }
     }
     Enums: {
       app_role: "super_admin" | "consultant" | "business_owner" | "staff"
