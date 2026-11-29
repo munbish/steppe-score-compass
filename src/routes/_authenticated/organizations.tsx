@@ -10,7 +10,7 @@ import {createOrganization} from '@/lib/workspace.functions';
 import {businessTypes} from '@/lib/scoring';
 import {navigationPermissions} from '@/lib/permissions';
 type BT='restaurant'|'cafe'|'canteen'|'catering'|'production'|'institutional';
-export const Route=createFileRoute('/_authenticated/organizations')({validateSearch:(s:Record<string,unknown>)=>({q:typeof s['q']==='string'?s['q']:undefined}),head:()=>pageHead('Байгууллагууд','FOOD BIZ SCORE MONGOLIA — Байгууллагууд.'),loader:({context})=>context.queryClient.ensureQueryData(workspaceOptions),component:Page});
+export const Route=createFileRoute('/_authenticated/organizations')({staticData:{sitemap:false},validateSearch:(s:Record<string,unknown>)=>({q:typeof s['q']==='string'?s['q']:undefined}),head:()=>pageHead('Байгууллагууд','FOOD BIZ SCORE MONGOLIA — Байгууллагууд.'),loader:({context})=>context.queryClient.ensureQueryData(workspaceOptions),component:Page});
 function Page(){const {data}=useSuspenseQuery(workspaceOptions);const {q}=Route.useSearch();const qc=useQueryClient();
 const [name,setName]=useState('');const [type,setType]=useState<BT>('restaurant');const [location,setLocation]=useState('');const [consent,setConsent]=useState(false);const [busy,setBusy]=useState(false);
 const permissions=navigationPermissions(data.roles);

@@ -4,7 +4,7 @@ import {toast} from 'sonner';
 import {supabase} from '@/integrations/supabase/client';
 import {Button} from '@/components/ui/button';
 import {pageHead} from '@/lib/meta';
-export const Route=createFileRoute('/reset-password')({head:()=>pageHead('Шинэ нууц үг','Баталгаажсан сэргээх холбоосоор бүртгэлийн нууц үгээ шинэчилнэ.'),component:Reset});
+export const Route=createFileRoute('/reset-password')({staticData:{sitemap:false},head:()=>{const h=pageHead('Шинэ нууц үг','Баталгаажсан сэргээх холбоосоор бүртгэлийн нууц үгээ шинэчилнэ.');return {...h,meta:[...h.meta,{name:'robots',content:'noindex'}]}},component:Reset});
 function Reset(){const [password,setPassword]=useState('');const [confirm,setConfirm]=useState('');const [valid,setValid]=useState(false);const [checking,setChecking]=useState(true);const [busy,setBusy]=useState(false);const navigate=useNavigate();
 useEffect(()=>{const hash=new URLSearchParams(window.location.hash.slice(1));if(hash.get('type')!=='recovery'){setChecking(false);return}supabase.auth.getUser().then(({data,error})=>{setValid(!error&&!!data.user);setChecking(false)})},[]);
 async function submit(e:FormEvent){e.preventDefault();if(!valid||password!==confirm){toast.error('Нууц үгүүд таарахгүй байна.');return}setBusy(true);const {error}=await supabase.auth.updateUser({password});setBusy(false);if(error){toast.error(error.message);return}toast.success('Нууц үг шинэчлэгдлээ');await navigate({to:'/dashboard',replace:true})}

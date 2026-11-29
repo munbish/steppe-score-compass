@@ -9,7 +9,7 @@ import {pageHead} from '@/lib/meta';
 import {roleLabels,type AppRole} from '@/lib/permissions';
 import {getAdministration,manageRole,manageMembership,assignConsultant} from '@/lib/account.functions';
 const options=queryOptions({queryKey:['administration'],queryFn:()=>getAdministration()});
-export const Route=createFileRoute('/_authenticated/admin')({head:()=>pageHead('Админ самбар','Хэрэглэгчийн эрх, байгууллагын гишүүнчлэл болон зөвлөхийн хуваарилалт.'),loader:({context})=>context.queryClient.ensureQueryData(options),component:Page});
+export const Route=createFileRoute('/_authenticated/admin')({staticData:{sitemap:false},head:()=>pageHead('Админ самбар','Хэрэглэгчийн эрх, байгууллагын гишүүнчлэл болон зөвлөхийн хуваарилалт.'),loader:({context})=>context.queryClient.ensureQueryData(options),component:Page});
 function Page(){const {data}=useSuspenseQuery(options);const qc=useQueryClient();const [busy,setBusy]=useState(false);const [person,setPerson]=useState(data.profiles[0]?.id??'');const [role,setRole]=useState<AppRole>('staff');const [org,setOrg]=useState(data.organizations[0]?.id??'');const [memberRole,setMemberRole]=useState<'owner'|'staff'>('staff');
 async function act(fn:()=>Promise<unknown>){setBusy(true);try{await fn();await qc.invalidateQueries({queryKey:['administration']});await qc.invalidateQueries({queryKey:['workspace']});toast.success('Шинэчлэгдлээ.')}catch(e){toast.error(e instanceof Error?e.message:'Алдаа гарлаа.')}finally{setBusy(false)}}
 const personName=(id:string)=>data.profiles.find(p=>p.id===id)?.display_name??data.profiles.find(p=>p.id===id)?.email??id;

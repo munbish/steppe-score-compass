@@ -7,7 +7,7 @@ import {lovable} from '@/integrations/lovable/index';
 import {Button} from '@/components/ui/button';
 import {Brand} from '@/components/app-shell';
 import {pageHead} from '@/lib/meta';
-export const Route=createFileRoute('/auth')({head:()=>pageHead('Нэвтрэх','FOOD BIZ SCORE MONGOLIA платформд нэвтэрч бизнесийн үнэлгээгээ удирдана.'),component:Auth});
+export const Route=createFileRoute('/auth')({staticData:{sitemap:true},head:()=>pageHead('Нэвтрэх','FOOD BIZ SCORE MONGOLIA платформд нэвтэрч бизнесийн үнэлгээгээ удирдана.'),component:Auth});
 function Auth(){const navigate=useNavigate();const [mode,setMode]=useState<'in'|'up'|'forgot'>('in');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [name,setName]=useState('');const [busy,setBusy]=useState(false);const [sent,setSent]=useState('');const [googleBusy,setGoogleBusy]=useState(false);const [googleError,setGoogleError]=useState('');
 async function submit(e:FormEvent){e.preventDefault();setBusy(true);try{if(mode==='forgot'){const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/reset-password`});if(error)throw error;setSent('Нууц үг сэргээх холбоосыг имэйлээр илгээлээ.')}else if(mode==='up'){const {error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{display_name:name}}});if(error)throw error;setSent('Бүртгэлээ баталгаажуулах холбоосыг имэйлээр илгээлээ.')}else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await navigate({to:'/dashboard'})}}catch(err){toast.error(err instanceof Error?err.message:'Алдаа гарлаа')}finally{setBusy(false)}}
 async function provider(p:'google'){
