@@ -1,4 +1,8 @@
 # FOOD BIZ SCORE MVP
+- [ ] Sprint 1: review and harden organization, consultant, role and storage permissions
+- [ ] Sprint 1: profile management, recovery and membership administration
+- [ ] Sprint 1: atomic assessment persistence, version linkage and live result readback
+- [ ] Sprint 1: execute permission and workflow tests; document production blockers
 - [ ] Core Mongolian dashboard and navigation
 - [ ] Database, secure accounts, profiles, organization isolation and roles
 - [x] 70-criterion assessment, partial saving and scoring
