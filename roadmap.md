@@ -1,9 +1,9 @@
 # FOOD BIZ SCORE MVP
 - [ ] Phase 2: incorporate universal Version 1.1 categories, Q01–Q30 identifiers and 12 business types without changing Professional
-- [ ] Phase 2: verify business type does not change universal scoring (waiting on exact approved question text)
+- [ ] Phase 2: verify business type does not change universal scoring
 - [x] Phase 2: confirm isolated Express database migration plan
 - [x] Phase 2: create six secured Quick Score tables and atomic scoring
-- [ ] Phase 2: seed approved 8 categories and 30 questions (waiting on approved Express question specification)
+- [ ] Phase 2: seed approved universal Version 1.1 categories and exact Q01–Q30 questions
 - [ ] Phase 2: run integrity, role/isolation, immutability and Professional regression tests; deliver results
 - [x] Phase 1 only: audit/recommendation write lockdown, private CRM access and minimal team contacts
 - [x] Phase 1: live database security tests, unchanged records/criteria and assessment regression verification
