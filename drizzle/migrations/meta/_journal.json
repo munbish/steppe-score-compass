@@ -50,6 +50,13 @@
       "when": 1795949883240,
       "tag": "0006_optional_document_assessment_parent",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795950835558,
+      "tag": "0007_phase_one_security_hardening",
+      "breakpoints": true
     }
   ]
 }

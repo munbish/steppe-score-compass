@@ -1,4 +1,6 @@
 # FOOD BIZ SCORE MVP
+- [ ] Phase 1 only: audit/recommendation write lockdown, private CRM access and minimal team contacts
+- [ ] Phase 1: live database security tests, unchanged records/criteria and assessment regression verification
 - [x] Sprint 1: review and harden organization, consultant, role and storage permissions
 - [x] Sprint 1: profile management, recovery and membership administration
 - [x] Sprint 1: Staff can edit assessments and financial inputs in their own organizations

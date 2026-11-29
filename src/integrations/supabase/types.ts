@@ -561,6 +561,7 @@ export type Database = {
           phone: string | null
           preferred_language: string
           updated_at: string
+          work_email: string | null
         }
         Insert: {
           created_at?: string
@@ -570,6 +571,7 @@ export type Database = {
           phone?: string | null
           preferred_language?: string
           updated_at?: string
+          work_email?: string | null
         }
         Update: {
           created_at?: string
@@ -579,6 +581,7 @@ export type Database = {
           phone?: string | null
           preferred_language?: string
           updated_at?: string
+          work_email?: string | null
         }
         Relationships: []
       }
@@ -767,7 +770,24 @@ export type Database = {
           observations: number
         }[]
       }
+      can_access_consulting_project: {
+        Args: { _lead_id: string; _organization_id: string }
+        Returns: boolean
+      }
+      can_access_crm_lead: {
+        Args: { _organization_id: string; _project_owner: string }
+        Returns: boolean
+      }
       editable_org_ids: { Args: never; Returns: string[] }
+      get_organization_contacts: {
+        Args: { _organization_id: string }
+        Returns: {
+          display_name: string
+          membership_role: string
+          user_id: string
+          work_email: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

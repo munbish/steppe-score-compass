@@ -33,3 +33,6 @@ use the editor.
 - Assessment writes use a single authorized, transactional database function; database scoring mirrors the fixed versioned TypeScript formulas to prevent partial saves and caller-supplied results.
 - Admin operations use the caller's RLS-scoped client after a database role check, never an admin client for ordinary reads.
 - Organization document keys begin with the organization UUID and use a private storage bucket so storage authorization matches tenant authorization.
+- Team directories use the authorized minimal-contact database function, never broader profiles SELECT policies, to protect personal contact fields.
+- Prospective consulting projects inherit access from their linked CRM lead; consultant lead ownership can only be claimed from unassigned to self, preventing private-lead disclosure by reassignment.
+- Browser roles cannot mutate audit logs or recommendations or use table-management privileges; trusted database triggers and verified server processes are the write boundary.
