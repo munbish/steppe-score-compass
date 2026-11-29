@@ -79,3 +79,21 @@ BEGIN
  IF baseline IS DISTINCT FROM final_state THEN RAISE EXCEPTION 'Existing records changed'; END IF;
  RAISE NOTICE 'PHASE_THREE_TESTS_PASSED';
 END $tests$;
+-- End-to-end stored-score checks at each exact maturity boundary.
+DO $test$
+DECLARE actor uuid; org uuid:=gen_random_uuid(); aid uuid; boundary numeric; ans jsonb; s numeric; m text;
+BEGIN
+ SELECT id INTO actor FROM public.profiles ORDER BY created_at LIMIT 1;
+ BEGIN
+  PERFORM set_config('request.jwt.claim.sub','',true); DELETE FROM public.user_roles WHERE user_id=actor; INSERT INTO public.user_roles(user_id,role) VALUES(actor,'business_owner'); INSERT INTO public.organizations(id,name,created_by) VALUES(org,'Phase 3 exact boundaries rollback',actor);
+  PERFORM set_config('request.jwt.claim.sub',actor::text,true); SET LOCAL ROLE authenticated;
+  FOREACH boundary IN ARRAY ARRAY[20::numeric,40,60,80] LOOP
+   SELECT jsonb_object_agg(q.criterion_code,CASE boundary WHEN 20 THEN CASE c.category_code WHEN 'legal_safety' THEN 4 WHEN 'sales_marketing' THEN 2 ELSE 0 END WHEN 40 THEN CASE WHEN c.category_code IN('legal_safety','product_service','sales_marketing') THEN 4 ELSE 0 END WHEN 60 THEN CASE WHEN c.display_order<=4 THEN 4 ELSE 0 END ELSE CASE WHEN c.display_order<=6 THEN 4 ELSE 0 END END) INTO ans FROM public.quick_scoring_criteria q JOIN public.quick_scoring_categories c ON c.id=q.category_id WHERE q.scoring_version='universal-1.1';
+   aid:=public.save_quick_assessment(jsonb_build_object('organization_id',org,'business_type','other','answers',ans,'action','complete'));
+   SELECT total_score,maturity_level INTO s,m FROM public.quick_score_results WHERE assessment_id=aid;
+   IF s<>boundary OR m IS DISTINCT FROM (CASE boundary WHEN 20 THEN 'STARTER' WHEN 40 THEN 'BASIC' WHEN 60 THEN 'DEVELOPING' ELSE 'ESTABLISHED' END) THEN RAISE EXCEPTION 'Boundary % scoring failed: % %',boundary,s,m; END IF;
+  END LOOP;
+  RESET ROLE; RAISE EXCEPTION 'rollback boundary fixtures' USING ERRCODE='P9906';
+ EXCEPTION WHEN SQLSTATE 'P9906' THEN RESET ROLE;
+ END;
+END $test$;

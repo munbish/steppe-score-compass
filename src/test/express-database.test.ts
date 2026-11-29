@@ -12,7 +12,7 @@ describe.skipIf(!dbAvailable)('Express live database rules (rollback-only fixtur
  beforeAll(() => {
   const url = process.env['EXPRESS_TEST_DATABASE_URL'];
   if (!url) throw new Error('Database test connection is required');
-  const sql = ['express-database.sql', 'express-child-security.sql', 'express-progress.sql']
+  const sql = ['express-database.sql', 'express-child-security.sql', 'express-progress.sql', 'express-phase-three.sql']
    .map(file => readFileSync(`src/test/${file}`, 'utf8')).join('\n');
   const run = spawnSync('psql', [url, '-X', '-v', 'ON_ERROR_STOP=1'], { input: sql, encoding: 'utf8' });
   const output = `${run.stdout ?? ''}\n${run.stderr ?? ''}`.split(url).join('[private connection]');

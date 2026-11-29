@@ -19,7 +19,7 @@
 6. Run live rollback-only scoring/security tests, regression tests, signed-in completion/resume and mobile verification; deliver a detailed report.
 
 ## Database changes
-No schema migration is needed: all required storage, scoring, locking and permissions already exist. Add a narrowly scoped RPC validation migration only if live tests reveal a missing protection.
+No feature schema or RPC changes were needed: all required storage, scoring, locking and permissions already existed. Migration 0016 removes only the newly created browser-verification fixtures, temporarily disabling and restoring four application completion-lock triggers atomically. It leaves the permanent schema, functions and permissions unchanged.
 
 ## Out of scope
 QPay, payment/report entitlement, PDF, AI recommendations and all later phases.
