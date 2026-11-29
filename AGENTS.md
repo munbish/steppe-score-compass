@@ -41,3 +41,4 @@ use the editor.
 - Express report reservations remain locked with null storage paths until a later verified entitlement workflow; this prevents premature paid-report access.
 - Express UI reads versioned definitions and stored results through authenticated server functions and saves only via the existing atomic RPC; browser calculations are limited to progress and sorting actual result categories.
 - Express history and assessment/result routes stay separate from Professional, and draft navigation saves before changing categories; this avoids merged histories and lost in-page progress.
+- The root entry waits for session hydration, then sends visitors to /auth and signed-in users to /dashboard; this makes registration and sign-in the public homepage without flashing demo data.
