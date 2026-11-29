@@ -1,4 +1,8 @@
 # FOOD BIZ SCORE MVP
+- [ ] Phase 2: confirm isolated Express database migration plan
+- [ ] Phase 2: create six secured Quick Score tables and atomic scoring (waiting on plan approval)
+- [ ] Phase 2: seed approved 8 categories and 30 questions (waiting on approved Express question specification)
+- [ ] Phase 2: run integrity, role/isolation, immutability and Professional regression tests; deliver results
 - [x] Phase 1 only: audit/recommendation write lockdown, private CRM access and minimal team contacts
 - [x] Phase 1: live database security tests, unchanged records/criteria and assessment regression verification
 - [x] Sprint 1: review and harden organization, consultant, role and storage permissions
