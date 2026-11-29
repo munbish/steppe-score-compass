@@ -15,6 +15,13 @@
       "when": 1795779517878,
       "tag": "0001_harden_org_data_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795944110474,
+      "tag": "0002_restrict_scoring_versions_read",
+      "breakpoints": true
     }
   ]
 }
