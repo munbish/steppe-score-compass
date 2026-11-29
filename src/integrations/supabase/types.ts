@@ -98,6 +98,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "assessment_scoring_version_fk"
+            columns: ["scoring_version"]
+            isOneToOne: false
+            referencedRelation: "scoring_versions"
+            referencedColumns: ["version"]
+          },
+          {
             foreignKeyName: "assessments_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
@@ -376,6 +383,44 @@ export type Database = {
           },
         ]
       }
+      orders: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          organization_id: string
+          service: string
+          status: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          organization_id: string
+          service: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          organization_id?: string
+          service?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_members: {
         Row: {
           created_at: string
@@ -455,6 +500,54 @@ export type Database = {
             columns: ["consultant_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          order_id: string
+          organization_id: string
+          provider_reference: string | null
+          status: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          order_id: string
+          organization_id: string
+          provider_reference?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          order_id?: string
+          organization_id?: string
+          provider_reference?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -683,6 +776,12 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: never; Returns: boolean }
+      managed_org_ids: { Args: never; Returns: string[] }
+      ratio_value: {
+        Args: { a: number; b: number; m?: number }
+        Returns: number
+      }
+      save_assessment_bundle: { Args: { _payload: Json }; Returns: string }
     }
     Enums: {
       app_role: "super_admin" | "consultant" | "business_owner" | "staff"

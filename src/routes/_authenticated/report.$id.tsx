@@ -1,5 +1,9 @@
 import {createFileRoute} from '@tanstack/react-router';
+import {queryOptions,useSuspenseQuery} from '@tanstack/react-query';
 import {AppShell} from '@/components/app-shell';
+import {ScoreDashboard} from '@/components/score-dashboard';
+import {getAssessment,asAnswers,asFinancial} from '@/lib/workspace.functions';
 import {pageHead} from '@/lib/meta';
-export const Route=createFileRoute('/_authenticated/report/$id')({head:()=>pageHead('Үнэлгээний тайлан','FOOD BIZ SCORE MONGOLIA — Үнэлгээний тайлан.'),component:Page});
-function Page(){return <AppShell title="Үнэлгээний тайлан"><div className="panel empty-state"><h2>Үнэлгээний тайлан</h2><p>Энэ хэсгийг дараагийн шатанд бүрэн хөгжүүлнэ.</p></div></AppShell>}
+const options=(id:string)=>queryOptions({queryKey:['assessment',id],queryFn:()=>getAssessment({data:{id}})});
+export const Route=createFileRoute('/_authenticated/report/$id')({head:()=>pageHead('Үнэлгээний тайлан','Байгууллагын хадгалсан үнэлгээ, санхүүгийн үзүүлэлт болон эрсдэл.'),loader:({context,params})=>context.queryClient.ensureQueryData(options(params.id)),component:Page});
+function Page(){const {id}=Route.useParams();const {data:a}=useSuspenseQuery(options(id));return <AppShell title="Үнэлгээний тайлан"><ScoreDashboard answers={asAnswers(a.assessment_answers)} financial={asFinancial(a.financial_records?.data)} company={a.organizations.name} type={a.organizations.business_type} location={a.organizations.location??''} assessmentId={a.id} period={a.period??''}/></AppShell>}

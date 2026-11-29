@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Permission helpers in the browser are presentation-only; authenticated server handlers and RLS authorize all private operations.
+- Assessment writes use a single authorized, transactional database function; database scoring mirrors the fixed versioned TypeScript formulas to prevent partial saves and caller-supplied results.
+- Admin operations use the caller's RLS-scoped client after a database role check, never an admin client for ordinary reads.
+- Organization document keys begin with the organization UUID and use a private storage bucket so storage authorization matches tenant authorization.

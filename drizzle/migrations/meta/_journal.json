@@ -29,6 +29,27 @@
       "when": 1795946551282,
       "tag": "0003_tenant_permissions_sprint_one",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795949295849,
+      "tag": "0004_staff_assessment_editing_and_atomic_saves",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795949464057,
+      "tag": "0005_assessment_integrity_and_commercial_isolation",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795949883240,
+      "tag": "0006_optional_document_assessment_parent",
+      "breakpoints": true
     }
   ]
 }

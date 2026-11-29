@@ -81,3 +81,6 @@ export const formatNumber=(n:number|null|undefined,digits=0)=>n==null?'—':new 
 export const demoAnswers:Answers=Object.fromEntries(criteria.map((c,i)=>[c.id, i>=64?null:([4,4,3,5,3,4,4,3,4,3][i%10] ?? 3)]));
 // Explicitly labeled example inputs, never persisted as real organizations.
 export const demoFinancial:FinancialData={revenue:84500000,foodCost:28730000,laborCost:21125000,directCost:28730000,operatingExpenses:37405000,netProfit:12675000,transactions:2817,fte:12,seats:48,wasteCost:1436500,repeatCustomers:182,totalCustomers:520,previousRevenue:75852782,fixedCosts:18000000,contributionMarginRatio:0.55};
+
+// A zero means an unimplemented food-safety safeguard, independently of total score.
+export function foodSafetyRisks(answers:Answers){return criteria.filter(c=>c.category==='safety'&&answers[c.id]===0)}

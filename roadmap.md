@@ -1,13 +1,16 @@
 # FOOD BIZ SCORE MVP
-- [ ] Sprint 1: review and harden organization, consultant, role and storage permissions
-- [ ] Sprint 1: profile management, recovery and membership administration
-- [ ] Sprint 1: atomic assessment persistence, version linkage and live result readback
-- [ ] Sprint 1: execute permission and workflow tests; document production blockers
-- [ ] Core Mongolian dashboard and navigation
-- [ ] Database, secure accounts, profiles, organization isolation and roles
+- [x] Sprint 1: review and harden organization, consultant, role and storage permissions
+- [x] Sprint 1: profile management, recovery and membership administration
+- [x] Sprint 1: Staff can edit assessments and financial inputs in their own organizations
+- [x] Sprint 1: atomic assessment persistence, version linkage and live result readback
+- [x] Sprint 1: execute permission and workflow tests; document production blockers
+- [x] Core Mongolian dashboard and navigation
+- [x] Database, secure accounts, profiles, organization isolation and roles
 - [x] 70-criterion assessment, partial saving and scoring
-- [ ] Deterministic financial KPI engine
+- [x] Deterministic financial KPI engine
 - [ ] Secure AI recommendations
 - [ ] Admin, consulting CRM and verified benchmarks
 - [ ] Mongolian PDF reporting
-- [ ] Workflow, calculations, permission and mobile tests
+- [x] Workflow, calculations, permission and mobile tests
+- [ ] Launch: permanent verified Super Admin (waiting on account registration/verification)
+- [ ] Launch: mailbox verification/reset, OAuth and live storage tests (external sign-in/mailbox not supplied)
