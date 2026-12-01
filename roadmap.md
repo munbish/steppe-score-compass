@@ -1,4 +1,10 @@
 # FOOD BIZ SCORE MVP
+- [ ] Quick Score V2: audit current schema, routes, scoring, security, payments, email and reference UX
+- [ ] Quick Score V2: preserve historical V1.1/Professional data; add versioned public assessment and secure resume
+- [ ] Quick Score V2: premium public landing, 15-question mobile quiz, contact/consent and deterministic results
+- [ ] Quick Score V2: clearly labelled QPay mock with verified-payment boundary and private report entitlement
+- [ ] Quick Score V2: AI-assisted private PDF report, secure download and managed email delivery
+- [ ] Quick Score V2: administration, security/regression tests and end-to-end customer journey
 - [x] Phase 3: reuse inspected Express RPC and official versioned definitions
 - [x] Phase 3: introduction, category answers, saved drafts, review and immutable results
 - [x] Phase 3: separate dashboard product entries and Express history
