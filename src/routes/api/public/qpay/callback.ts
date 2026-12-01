@@ -1,36 +1,36 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { checkQPayPayment } from '@/lib/qpay.server';
-import { generateQuickReportForAssessment } from '@/lib/quick-report.server';
+
+// Verify.MN sends an unsigned GET signal; we never trust its query values and
+// always re-check the invoice with the provider before recording payment.
+// Recording is idempotent (an already-PAID order returns early), so repeated
+// or late signals never count an invoice twice.
+const querySchema = z.object({ order: z.string().uuid(), invoiceId: z.string().min(1).max(200) });
 
 export const Route = createFileRoute('/api/public/qpay/callback')({
   staticData: { sitemap: false },
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      GET: async ({ request }) => {
+        const url = new URL(request.url);
+        const parsed = querySchema.safeParse({ order: url.searchParams.get('order'), invoiceId: url.searchParams.get('invoiceId') });
+        if (!parsed.success) return Response.json({ received: false }, { status: 400 });
         try {
-          const { invoice_id } = z.object({ invoice_id: z.string().min(1).max(200) }).parse(await request.json());
           const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-          const { data: payment, error } = await supabaseAdmin.from('payments').select('id,order_id,amount,provider,provider_reference').eq('provider', 'qpay').eq('provider_reference', invoice_id).single();
-          if (error || !payment) return Response.json({ received: false }, { status: 404 });
-          const config = {
-            username: process.env['QPAY_USERNAME'],
-            password: process.env['QPAY_PASSWORD'],
-            invoiceCode: process.env['QPAY_INVOICE_CODE'],
-            baseUrl: process.env['QPAY_BASE_URL'] ?? 'https://merchant.qpay.mn/v2',
-          };
-          const result = await checkQPayPayment(config, invoice_id, payment.amount);
-          const { data: assessmentId, error: verifyError } = await supabaseAdmin.rpc('record_quick_payment_verification', { _payload: {
-            order_id: payment.order_id,
-            provider_reference: invoice_id,
-            provider_status: result.status,
-            verified: result.verified,
+          const { data: payment, error } = await supabaseAdmin.from('payments').select('order_id,amount,status').eq('provider', 'qpay').eq('provider_reference', parsed.data.invoiceId).eq('order_id', parsed.data.order).maybeSingle();
+          if (error || !payment) return Response.json({ received: true });
+          if (payment.status === 'PAID') return Response.json({ received: true });
+          const result = await checkQPayPayment({ apiKey: process.env['VERIFY_API_KEY'] }, parsed.data.invoiceId, payment.amount);
+          if (!result.verified) return Response.json({ received: true });
+          await supabaseAdmin.rpc('record_quick_payment_verification', { _payload: {
+            order_id: payment.order_id, provider_reference: parsed.data.invoiceId, provider_status: 'PAID', verified: true,
           } });
-          if (verifyError || !assessmentId) return Response.json({ received: false }, { status: 400 });
-          if (result.verified) await generateQuickReportForAssessment(assessmentId, new URL(request.url).origin);
-          return Response.json({ received: true, status: result.status });
+          // The report is generated when the customer's page next checks the order,
+          // keeping this response inside the provider's 3-second window.
+          return Response.json({ received: true });
         } catch {
-          return Response.json({ received: false }, { status: 400 });
+          return Response.json({ received: true });
         }
       },
     },

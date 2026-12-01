@@ -13,12 +13,7 @@ function fingerprint() {
   return getRequestHeader('cf-connecting-ip') ?? getRequestHeader('x-forwarded-for') ?? 'local';
 }
 function qpayConfig() {
-  return {
-    username: process.env['QPAY_USERNAME'],
-    password: process.env['QPAY_PASSWORD'],
-    invoiceCode: process.env['QPAY_INVOICE_CODE'],
-    baseUrl: process.env['QPAY_BASE_URL'] ?? 'https://merchant.qpay.mn/v2',
-  };
+  return { apiKey: process.env['VERIFY_API_KEY'] };
 }
 
 export const getQuickV2Definitions = createServerFn({ method: 'GET' }).handler(async () => {
@@ -97,7 +92,7 @@ export const createQuickV2Invoice = createServerFn({ method: 'POST' }).inputVali
 });
 
 export const verifyQuickV2Payment = createServerFn({ method: 'POST' }).inputValidator(quickV2AccessSchema).handler(async ({ data }) => {
-  await quickRateLimit(fingerprint(), `verify:${data.id}`, 60);
+  await quickRateLimit(fingerprint(), `verify:${data.id}`, 600);
   const detail = await verifyQuickPaymentByAccess(data.id, data.token, qpayConfig());
   if (detail.payment_status === 'PAID' && detail.report?.status !== 'generated') await generateQuickReportForAssessment(data.id, new URL(getRequest().url).origin);
   return readQuickPublic(data.id, data.token);

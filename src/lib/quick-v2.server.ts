@@ -29,7 +29,8 @@ export async function createQuickInvoiceForAssessment(id: string, token: string,
   const invoice = await createQPayInvoice(config, {
     orderId: detail.payment.order_id,
     amount: detail.payment.amount,
-    callbackUrl: new URL('/api/public/qpay/callback', origin).toString(),
+    description: `FOOD BIZ SCORE тайлан ${detail.payment.order_id.slice(0, 8)}`,
+    callbackUrl: `${new URL('/api/public/qpay/callback', origin).toString()}?order=${encodeURIComponent(detail.payment.order_id)}`,
   });
   const client = await admin();
   const { error } = await client.from('payments').insert({
@@ -42,7 +43,7 @@ export async function createQuickInvoiceForAssessment(id: string, token: string,
     provider_status: 'PENDING',
     provider_reference: invoice.reference,
     invoice_payload: invoice.payload,
-    expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
+    expires_at: invoice.expiresAt,
   });
   if (error && error.code !== '23505') throw new Error('Төлбөрийн нэхэмжлэл хадгалагдсангүй. Дахин оролдоно уу.');
   detail = await readQuickPublic(id, token);

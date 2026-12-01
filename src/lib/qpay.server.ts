@@ -1,67 +1,105 @@
 import { z } from 'zod';
 
+// QPay payments go through Verify.MN's QPay service (https://api.verify.mn).
+const BASE_URL = 'https://api.verify.mn';
+
 export interface QPayConfig {
-  username?: string | undefined;
-  password?: string | undefined;
-  invoiceCode?: string | undefined;
-  baseUrl: string;
+  apiKey?: string | undefined;
 }
 interface QPayInvoiceInput {
   orderId: string;
   amount: number;
-  callbackUrl: string;
+  description: string;
+  callbackUrl?: string;
 }
+type Transport = typeof fetch;
 
-const tokenSchema = z.object({ access_token: z.string().min(20) });
 const invoiceSchema = z.object({
-  invoice_id: z.string().min(1),
-  qr_text: z.string().optional(),
-  qPay_shortUrl: z.string().optional(),
-  urls: z.array(z.object({ name: z.string(), link: z.string() })).optional(),
-});
+  invoiceId: z.string().min(1).max(200),
+  status: z.string(),
+  amount: z.coerce.number(),
+  description: z.string().optional(),
+  qrText: z.string().optional(),
+  qrImage: z.string().optional(),
+  urls: z.array(z.object({ name: z.string(), logo: z.string().optional(), link: z.string() }).passthrough()).optional(),
+  expiresAt: z.string().optional(),
+}).passthrough();
+const statusSchema = z.object({
+  invoiceId: z.string().min(1),
+  status: z.enum(['OPEN', 'PAID', 'EXPIRED']),
+  amount: z.coerce.number(),
+  paidAt: z.string().nullable().optional(),
+  expiresAt: z.string().nullable().optional(),
+}).passthrough();
 
-async function qpayToken(config: Required<Pick<QPayConfig, 'username' | 'password' | 'invoiceCode' | 'baseUrl'>>) {
-  const response = await fetch(`${config.baseUrl}/auth/token`, {
-    method: 'POST',
-    headers: { Authorization: `Basic ${Buffer.from(`${config.username}:${config.password}`).toString('base64')}` },
-  });
-  if (!response.ok) throw new Error('QPay authentication failed');
-  return tokenSchema.parse(await response.json()).access_token;
+export class QPayError extends Error {
+  constructor(public statusCode: number, message: string) { super(message); }
 }
-export function hasQPayCredentials(config: QPayConfig): config is Required<Pick<QPayConfig, 'username' | 'password' | 'invoiceCode' | 'baseUrl'>> {
-  return Boolean(config.username && config.password && config.invoiceCode);
+
+export function hasQPayCredentials(config: QPayConfig): config is { apiKey: string } {
+  return Boolean(config.apiKey);
 }
-export async function createQPayInvoice(config: QPayConfig, input: QPayInvoiceInput) {
-  if (!hasQPayCredentials(config)) {
-    return { provider: 'mock', reference: `mock-${input.orderId}`, payload: { sandbox: true, amount: input.amount, currency: 'MNT' } };
+
+async function request(config: { apiKey: string }, path: string, init: RequestInit, transport: Transport) {
+  let response: Response;
+  try {
+    response = await transport(`${BASE_URL}${path}`, {
+      ...init,
+      headers: { ...(init.headers as Record<string, string>), Authorization: `Bearer ${config.apiKey}` },
+      signal: AbortSignal.timeout(15_000), redirect: 'manual',
+    });
+  } catch {
+    throw new QPayError(503, 'Төлбөрийн үйлчилгээтэй холбогдсонгүй. Дахин оролдоно уу.');
   }
-  const token = await qpayToken(config);
-  const response = await fetch(`${config.baseUrl}/invoice`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      invoice_code: config.invoiceCode,
-      sender_invoice_no: input.orderId,
-      invoice_receiver_code: config.invoiceCode,
-      invoice_description: 'FOOD BIZ SCORE Quick Assessment Report',
-      amount: input.amount,
-      callback_url: input.callbackUrl,
-    }),
-  });
-  if (!response.ok) throw new Error('QPay invoice creation failed');
-  const invoice = invoiceSchema.parse(await response.json());
-  return { provider: 'qpay', reference: invoice.invoice_id, payload: invoice };
+  if (!response.ok) {
+    // Never forward raw provider bodies to the customer.
+    const messages: Record<number, string> = {
+      401: 'Төлбөрийн үйлчилгээний холболт тохируулагдаагүй байна.',
+      402: 'Төлбөрийн үйлчилгээ түр боломжгүй байна. Бид удахгүй засна.',
+      403: 'Төлбөрийн үйлчилгээ идэвхжээгүй байна.',
+      404: 'Нэхэмжлэл олдсонгүй.',
+      409: 'Нэхэмжлэл үүсч байна. Хэдэн секундын дараа дахин оролдоно уу.',
+      422: 'Нэхэмжлэлийн мэдээлэл зөрчилтэй байна.',
+      424: 'Банкны систем түр хариу өгсөнгүй. Дахин оролдоно уу.',
+      429: 'Хүсэлт хэтэрсэн. Түр хүлээгээд дахин оролдоно уу.',
+    };
+    throw new QPayError(response.status, messages[response.status] ?? 'Төлбөрийн үйлчилгээ түр боломжгүй байна.');
+  }
+  try { return await response.json() as unknown; }
+  catch { throw new QPayError(502, 'Төлбөрийн үйлчилгээний хариу уншигдсангүй.'); }
 }
-export async function checkQPayPayment(config: QPayConfig, invoiceId: string, expectedAmount: number) {
-  if (!hasQPayCredentials(config)) throw new Error('QPay is not configured');
-  const token = await qpayToken(config);
-  const response = await fetch(`${config.baseUrl}/payment/check`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ invoice_id: invoiceId }),
-  });
-  if (!response.ok) return { status: 'PENDING', verified: false };
-  const body = z.object({ rows: z.array(z.object({ payment_status: z.string(), payment_amount: z.number() }).passthrough()).optional() }).passthrough().parse(await response.json());
-  const paid = (body.rows ?? []).some((row) => row.payment_status === 'PAID' && Number(row.payment_amount) === expectedAmount);
-  return { status: paid ? 'PAID' : 'PENDING', verified: paid };
+
+export async function createQPayInvoice(config: QPayConfig, input: QPayInvoiceInput, transport: Transport = fetch) {
+  if (!hasQPayCredentials(config)) {
+    return { provider: 'mock', reference: `mock-${input.orderId}`, payload: { sandbox: true, amount: input.amount, currency: 'MNT' }, expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString() };
+  }
+  const body: Record<string, unknown> = { amount: input.amount, description: input.description.slice(0, 100) };
+  if (input.callbackUrl) body['callbackUrl'] = input.callbackUrl;
+  let raw: unknown; let attempt = 0;
+  for (;;) {
+    try {
+      // The order id is the idempotency key, so retries never create a second invoice.
+      raw = await request(config, '/qpay/invoices', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': `${input.orderId}` }, body: JSON.stringify(body) }, transport);
+      break;
+    } catch (error) {
+      if (error instanceof QPayError && (error.statusCode === 424 || error.statusCode === 409) && attempt < 2) { attempt++; await new Promise((r) => setTimeout(r, 1000 * attempt)); continue; }
+      throw error;
+    }
+  }
+  const invoice = invoiceSchema.parse(raw);
+  if (invoice.amount !== input.amount) throw new QPayError(502, 'Нэхэмжлэлийн дүн зөрүүтэй байна.');
+  const expiresAt = invoice.expiresAt && !Number.isNaN(Date.parse(invoice.expiresAt)) ? invoice.expiresAt : new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+  return {
+    provider: 'qpay',
+    reference: invoice.invoiceId,
+    payload: { invoice_id: invoice.invoiceId, qr_text: invoice.qrText ?? null, qr_image: invoice.qrImage ?? null, urls: invoice.urls ?? [], expires_at: expiresAt },
+    expiresAt,
+  };
+}
+
+export async function checkQPayPayment(config: QPayConfig, invoiceId: string, expectedAmount: number, transport: Transport = fetch) {
+  if (!hasQPayCredentials(config)) throw new QPayError(401, 'Төлбөрийн үйлчилгээний холболт тохируулагдаагүй байна.');
+  const invoice = statusSchema.parse(await request(config, `/qpay/invoices/${encodeURIComponent(invoiceId)}`, { method: 'GET' }, transport));
+  const paid = invoice.invoiceId === invoiceId && invoice.status === 'PAID' && invoice.amount === expectedAmount;
+  return { status: paid ? 'PAID' : invoice.status === 'PAID' ? 'AMOUNT_MISMATCH' : invoice.status, verified: paid };
 }

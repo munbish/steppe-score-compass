@@ -47,3 +47,4 @@ use the editor.
 - Authentication emails use the scaffolded managed handler and six React Email templates; keep verification and delivery in the SDK so account recovery remains reliable.
 - Verify.MN sessions use a server-only adapter with callback omitted; polling is sequential every three seconds to avoid registering temporary callbacks.
 - Phone verification tickets are HMAC-bound to the assessment, phone, provider session and expiry; completion rechecks Verify.MN rather than trusting browser verification state.
+- QPay runs through Verify.MN (api.verify.mn) using VERIFY_API_KEY with the order id as Idempotency-Key; the unsigned GET callback is only a hint and every payment is re-checked with the provider and recorded via the idempotent RPC, so duplicate or late signals never double-count.
