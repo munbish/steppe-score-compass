@@ -24,6 +24,7 @@ export type Database = {
           score: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
           criterion_id: string
@@ -72,6 +73,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -123,6 +125,7 @@ export type Database = {
           entity_id: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -156,6 +159,7 @@ export type Database = {
           value: number
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           business_type: string
           created_at?: string
@@ -185,19 +189,20 @@ export type Database = {
       business_profiles: {
         Row: {
           assessment_id: string
-          data: Json
+          data: NonNullable<Json>
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
-          data?: Json
+          data?: NonNullable<Json>
           organization_id: string
           updated_at?: string
         }
         Update: {
           assessment_id?: string
-          data?: Json
+          data?: NonNullable<Json>
           organization_id?: string
           updated_at?: string
         }
@@ -230,6 +235,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           created_at?: string
@@ -290,6 +296,7 @@ export type Database = {
           stage: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessment_status?: string
           business_category?: string | null
@@ -350,19 +357,20 @@ export type Database = {
       financial_records: {
         Row: {
           assessment_id: string
-          data: Json
+          data: NonNullable<Json>
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
-          data?: Json
+          data?: NonNullable<Json>
           organization_id: string
           updated_at?: string
         }
         Update: {
           assessment_id?: string
-          data?: Json
+          data?: NonNullable<Json>
           organization_id?: string
           updated_at?: string
         }
@@ -393,6 +401,7 @@ export type Database = {
           service: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -429,6 +438,7 @@ export type Database = {
           organization_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -472,6 +482,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           benchmark_consent?: boolean
           business_type?: string
@@ -515,6 +526,7 @@ export type Database = {
           provider_reference: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -563,6 +575,7 @@ export type Database = {
           updated_at: string
           work_email: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -596,6 +609,7 @@ export type Database = {
           scoring_version: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           answer_score: number
           answered_at?: string
@@ -652,6 +666,7 @@ export type Database = {
           user_id: string
           years_in_operation: number | null
         }
+        ComputedFields: never
         Insert: {
           branch_count?: number | null
           business_name: string
@@ -717,6 +732,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
           created_at?: string
@@ -761,18 +777,19 @@ export type Database = {
           assessment_id: string
           calculated_at: string
           calculation_version: string
-          category_scores: Json
+          category_scores: NonNullable<Json>
           created_at: string
           id: string
           maturity_level: string
           total_score: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
           calculated_at?: string
           calculation_version: string
-          category_scores: Json
+          category_scores: NonNullable<Json>
           created_at?: string
           id?: string
           maturity_level: string
@@ -783,7 +800,7 @@ export type Database = {
           assessment_id?: string
           calculated_at?: string
           calculation_version?: string
-          category_scores?: Json
+          category_scores?: NonNullable<Json>
           created_at?: string
           id?: string
           maturity_level?: string
@@ -815,6 +832,7 @@ export type Database = {
           updated_at: string
           weight: number
         }
+        ComputedFields: never
         Insert: {
           category_code: string
           created_at?: string
@@ -855,10 +873,11 @@ export type Database = {
           id: string
           is_active: boolean
           question_mn: string
-          scoring_guidance: Json
+          scoring_guidance: NonNullable<Json>
           scoring_version: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -868,7 +887,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           question_mn: string
-          scoring_guidance: Json
+          scoring_guidance: NonNullable<Json>
           scoring_version: string
           updated_at?: string
         }
@@ -881,7 +900,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           question_mn?: string
-          scoring_guidance?: Json
+          scoring_guidance?: NonNullable<Json>
           scoring_version?: string
           updated_at?: string
         }
@@ -898,15 +917,16 @@ export type Database = {
       recommendations: {
         Row: {
           assessment_id: string
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           id: string
           model: string | null
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
-          content: Json
+          content: NonNullable<Json>
           created_at?: string
           id?: string
           model?: string | null
@@ -914,7 +934,7 @@ export type Database = {
         }
         Update: {
           assessment_id?: string
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
           model?: string | null
@@ -940,27 +960,28 @@ export type Database = {
       score_results: {
         Row: {
           assessment_id: string
-          category_scores: Json
+          category_scores: NonNullable<Json>
           coverage: number | null
-          kpis: Json
+          kpis: NonNullable<Json>
           organization_id: string
           overall: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
-          category_scores?: Json
+          category_scores?: NonNullable<Json>
           coverage?: number | null
-          kpis?: Json
+          kpis?: NonNullable<Json>
           organization_id: string
           overall?: number | null
           updated_at?: string
         }
         Update: {
           assessment_id?: string
-          category_scores?: Json
+          category_scores?: NonNullable<Json>
           coverage?: number | null
-          kpis?: Json
+          kpis?: NonNullable<Json>
           organization_id?: string
           overall?: number | null
           updated_at?: string
@@ -990,6 +1011,7 @@ export type Database = {
           is_active: boolean
           version: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1015,6 +1037,7 @@ export type Database = {
           organization_id: string
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id?: string | null
           created_at?: string
@@ -1054,6 +1077,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1071,7 +1095,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      accessible_org_ids: { Args: never; Returns: string[] }
+      accessible_org_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       benchmark_summary: {
         Args: { _business_type: string; _location?: string; _period?: string }
         Returns: {
@@ -1088,7 +1115,7 @@ export type Database = {
         Args: { _organization_id: string; _project_owner: string }
         Returns: boolean
       }
-      editable_org_ids: { Args: never; Returns: string[] }
+      editable_org_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       get_organization_contacts: {
         Args: { _organization_id: string }
         Returns: {
@@ -1105,10 +1132,13 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_staff: { Args: never; Returns: boolean }
-      managed_org_ids: { Args: never; Returns: string[] }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      managed_org_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       quick_assert_version: { Args: { _version: string }; Returns: undefined }
-      quick_authorized_org_ids: { Args: never; Returns: string[] }
+      quick_authorized_org_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       quick_maturity_level: { Args: { _score: number }; Returns: string }
       ratio_value: {
         Args: { a: number; b: number; m?: number }
