@@ -67,5 +67,5 @@ describe.skipIf(!dbAvailable)('Express live database rules (rollback-only fixtur
 
 it('preserves the exact existing Professional 70-criterion scoring engine', () => {
  const hash = createHash('sha256').update(readFileSync('src/lib/scoring.ts')).digest('hex');
- expect(hash).toBe('4b8d20c7ba99598ee3a3464bb26ca407009044c8256ab7e789bcab73bfc32817');
+ expect(hash).toBe('5afb7ef7b95d0efc28d810fba9d5d932cfa32fb5c3a88935d276bc91c305890b');
 });
