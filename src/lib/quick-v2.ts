@@ -112,6 +112,16 @@ export const quickV2PublicDetailSchema = z.object({
   report: z.object({ status: z.string(), generated_at: z.string().nullable(), attempts: z.number().int() }).nullable(),
 });
 export type QuickV2PublicDetail = z.infer<typeof quickV2PublicDetailSchema>;
+
+export type QuickV2Stage = 'phone' | 'quiz' | 'contact' | 'payment' | 'result';
+
+/** Where the customer continues after an assessment read. The phone check comes right after the fifteenth answer. */
+export function quickV2StageFor(value: Pick<QuickV2PublicDetail, 'status' | 'payment_status' | 'answers' | 'verified_phone' | 'report'>, reportOnly = false): QuickV2Stage {
+  if (value.payment_status === 'PAID' && value.report?.status === 'generated') return 'result';
+  if (value.status === 'completed' || reportOnly) return 'payment';
+  if (value.answers.length >= QUICK_V2_QUESTION_COUNT) return value.verified_phone ? 'contact' : 'phone';
+  return 'quiz';
+}
 export type QuickV2Receipt = { ddtd: string; amount: number; vat: number | null; lottery: string | null; qrData: string | null; date: string | null };
 
 export type QuickV2CategoryScore = z.infer<typeof categoryScoreSchema>;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useServerFn } from '@tanstack/react-start';
-import { CheckCircle2, Copy, LoaderCircle, MessageSquare, RotateCcw, Smartphone } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Copy, LoaderCircle, MessageSquare, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { beginQuickPhoneVerification, checkQuickPhoneVerification, getVerifyAvailability } from '@/lib/verify-mn.functions';
@@ -13,8 +13,8 @@ function formatRemaining(ms: number) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-/** Phone confirmation shown before the first Quick Score question. The user sends the SMS themselves; no OTP is typed. */
-export function QuickPhoneGate({ id, token, onVerified }: { id: string; token: string; onVerified: () => void }) {
+/** Phone confirmation shown once all fifteen questions are answered. The user sends the SMS themselves; no OTP is typed. */
+export function QuickPhoneGate({ id, token, onVerified, onBack }: { id: string; token: string; onVerified: () => void; onBack?: () => void }) {
   const [available, setAvailable] = useState<boolean | null>(null);
   const [phone, setPhone] = useState('');
   const [session, setSession] = useState<Session | null>(null);
@@ -94,7 +94,8 @@ export function QuickPhoneGate({ id, token, onVerified }: { id: string; token: s
   }
 
   return <main className="quick-contact-page">
-    <section className="quick-contact-heading"><span className="quick-kicker"><Smartphone />Эхлэхээс өмнө</span><h1>Утасны дугаараа<br />баталгаажуулна уу</h1><p>Та өөрийн утаснаас нэг SMS илгээж дугаараа баталгаажуулна. Код бичих шаардлагагүй.</p></section>
+    {onBack && <button type="button" className="quick-back-link" onClick={onBack}><ArrowLeft />15 дахь асуулт руу буцах</button>}
+    <section className="quick-contact-heading"><span className="quick-kicker"><CheckCircle2 />Асуултууд дууслаа</span><h1>Үргэлжлүүлэхийн тулд<br />утасны дугаараа баталгаажуулна уу</h1><p>Та өөрийн утаснаас нэг SMS илгээж дугаараа баталгаажуулна. Код бичих шаардлагагүй.</p></section>
     <div className="quick-contact-form">
       {available === false && <p role="alert" className="text-sm text-destructive">Утас баталгаажуулах үйлчилгээ түр боломжгүй байна. Түр хүлээгээд дахин оролдоно уу.</p>}
       {state === 'verified' ? <p role="status" className="flex items-center gap-2 text-primary"><CheckCircle2 />Утасны дугаар баталгаажлаа. Асуултууд руу шилжиж байна…</p>

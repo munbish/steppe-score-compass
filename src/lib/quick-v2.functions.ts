@@ -6,7 +6,6 @@ import type { Database } from '@/integrations/supabase/types';
 import { QUICK_V2_VERSION, quickV2AccessSchema, quickV2AnswerSchema, quickV2ContactSchema } from './quick-v2';
 import { approveQuickMockByAccess, createQuickInvoiceForAssessment, hashQuickToken, quickRateLimit, quickReportDownloadUrl, readQuickPublic, verifyQuickPaymentByAccess } from './quick-v2.server';
 import { generateQuickReportForAssessment } from './quick-report.server';
-import { requireVerifiedPhone } from './verify-mn.server';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
 function fingerprint() {
@@ -53,8 +52,6 @@ export const getQuickV2Assessment = createServerFn({ method: 'POST' }).inputVali
 
 export const saveQuickV2Answer = createServerFn({ method: 'POST' }).inputValidator(quickV2AnswerSchema).handler(async ({ data }) => {
   await quickRateLimit(fingerprint(), `answer:${data.id}`, 240);
-  const current0 = await readQuickPublic(data.id, data.token);
-  if (!current0.verified_phone) throw new Error('Үнэлгээ эхлэхийн өмнө утасны дугаараа баталгаажуулна уу.');
   const tokenHash = await hashQuickToken(data.token);
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { data: current, error } = await supabaseAdmin.rpc('save_quick_public_answer', { _payload: { id: data.id, token_hash: tokenHash, question_code: data.question_code, current_question: data.current_question, answer_score: data.answer_score, answer_option: data.answer_option } });
