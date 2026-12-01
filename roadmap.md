@@ -1,4 +1,5 @@
 # FOOD BIZ SCORE MVP
+- [ ] Set up branded authentication email templates using the verified sender domain
 - [ ] Quick Score V2: audit current schema, routes, scoring, security, payments, email and reference UX
 - [ ] Quick Score V2: preserve historical V1.1/Professional data; add versioned public assessment and secure resume
 - [ ] Quick Score V2: premium public landing, 15-question mobile quiz, contact/consent and deterministic results
