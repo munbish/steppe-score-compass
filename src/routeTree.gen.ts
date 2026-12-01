@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SampleReportRouteImport } from './routes/sample-report'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAssessmentsRouteImport } from './routes/_authenticated/assessments'
@@ -21,11 +22,15 @@ import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/cr
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedExpressAssessmentRouteImport } from './routes/_authenticated/express-assessment'
 import { Route as AuthenticatedOrganizationsRouteImport } from './routes/_authenticated/organizations'
+import { Route as AuthenticatedQuickAdminRouteImport } from './routes/_authenticated/quick-admin'
 import { Route as AuthenticatedRecommendationsRouteImport } from './routes/_authenticated/recommendations'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as QuickIdRouteImport } from './routes/quick.$id'
 import { Route as AuthenticatedExpressResultsIdRouteImport } from './routes/_authenticated/express-results.$id'
 import { Route as AuthenticatedReportIdRouteImport } from './routes/_authenticated/report.$id'
+import { Route as QuickIdReportRouteImport } from './routes/quick.$id.report'
+import { Route as ApiPublicQpayCallbackRouteImport } from './routes/api/public/qpay/callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +49,11 @@ const AuthRoute = AuthRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SampleReportRoute = SampleReportRouteImport.update({
+  id: '/sample-report',
+  path: '/sample-report',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -89,6 +99,11 @@ const AuthenticatedOrganizationsRoute =
     path: '/organizations',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedQuickAdminRoute = AuthenticatedQuickAdminRouteImport.update({
+  id: '/quick-admin',
+  path: '/quick-admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRecommendationsRoute =
   AuthenticatedRecommendationsRouteImport.update({
     id: '/recommendations',
@@ -105,6 +120,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const QuickIdRoute = QuickIdRouteImport.update({
+  id: '/quick/$id',
+  path: '/quick/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedExpressResultsIdRoute =
   AuthenticatedExpressResultsIdRouteImport.update({
     id: '/express-results/$id',
@@ -116,11 +136,22 @@ const AuthenticatedReportIdRoute = AuthenticatedReportIdRouteImport.update({
   path: '/report/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const QuickIdReportRoute = QuickIdReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => QuickIdRoute,
+} as any)
+const ApiPublicQpayCallbackRoute = ApiPublicQpayCallbackRouteImport.update({
+  id: '/api/public/qpay/callback',
+  path: '/api/public/qpay/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sample-report': typeof SampleReportRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/assessments': typeof AuthenticatedAssessmentsRoute
@@ -129,16 +160,21 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/express-assessment': typeof AuthenticatedExpressAssessmentRoute
   '/organizations': typeof AuthenticatedOrganizationsRoute
+  '/quick-admin': typeof AuthenticatedQuickAdminRoute
   '/recommendations': typeof AuthenticatedRecommendationsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/quick/$id': typeof QuickIdRouteWithChildren
   '/express-results/$id': typeof AuthenticatedExpressResultsIdRoute
   '/report/$id': typeof AuthenticatedReportIdRoute
+  '/quick/$id/report': typeof QuickIdReportRoute
+  '/api/public/qpay/callback': typeof ApiPublicQpayCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sample-report': typeof SampleReportRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/assessments': typeof AuthenticatedAssessmentsRoute
@@ -147,11 +183,15 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/express-assessment': typeof AuthenticatedExpressAssessmentRoute
   '/organizations': typeof AuthenticatedOrganizationsRoute
+  '/quick-admin': typeof AuthenticatedQuickAdminRoute
   '/recommendations': typeof AuthenticatedRecommendationsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/quick/$id': typeof QuickIdRouteWithChildren
   '/express-results/$id': typeof AuthenticatedExpressResultsIdRoute
   '/report/$id': typeof AuthenticatedReportIdRoute
+  '/quick/$id/report': typeof QuickIdReportRoute
+  '/api/public/qpay/callback': typeof ApiPublicQpayCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -159,6 +199,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sample-report': typeof SampleReportRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/assessments': typeof AuthenticatedAssessmentsRoute
@@ -167,11 +208,15 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/express-assessment': typeof AuthenticatedExpressAssessmentRoute
   '/_authenticated/organizations': typeof AuthenticatedOrganizationsRoute
+  '/_authenticated/quick-admin': typeof AuthenticatedQuickAdminRoute
   '/_authenticated/recommendations': typeof AuthenticatedRecommendationsRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/quick/$id': typeof QuickIdRouteWithChildren
   '/_authenticated/express-results/$id': typeof AuthenticatedExpressResultsIdRoute
   '/_authenticated/report/$id': typeof AuthenticatedReportIdRoute
+  '/quick/$id/report': typeof QuickIdReportRoute
+  '/api/public/qpay/callback': typeof ApiPublicQpayCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -179,6 +224,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/sample-report'
     | '/sitemap.xml'
     | '/admin'
     | '/assessments'
@@ -187,16 +233,21 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/express-assessment'
     | '/organizations'
+    | '/quick-admin'
     | '/recommendations'
     | '/reports'
     | '/settings'
+    | '/quick/$id'
     | '/express-results/$id'
     | '/report/$id'
+    | '/quick/$id/report'
+    | '/api/public/qpay/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/sample-report'
     | '/sitemap.xml'
     | '/admin'
     | '/assessments'
@@ -205,17 +256,22 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/express-assessment'
     | '/organizations'
+    | '/quick-admin'
     | '/recommendations'
     | '/reports'
     | '/settings'
+    | '/quick/$id'
     | '/express-results/$id'
     | '/report/$id'
+    | '/quick/$id/report'
+    | '/api/public/qpay/callback'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/sample-report'
     | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/assessments'
@@ -224,11 +280,15 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/express-assessment'
     | '/_authenticated/organizations'
+    | '/_authenticated/quick-admin'
     | '/_authenticated/recommendations'
     | '/_authenticated/reports'
     | '/_authenticated/settings'
+    | '/quick/$id'
     | '/_authenticated/express-results/$id'
     | '/_authenticated/report/$id'
+    | '/quick/$id/report'
+    | '/api/public/qpay/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -236,7 +296,10 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SampleReportRoute: typeof SampleReportRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  QuickIdRoute: typeof QuickIdRouteWithChildren
+  ApiPublicQpayCallbackRoute: typeof ApiPublicQpayCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -267,6 +330,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample-report': {
+      id: '/sample-report'
+      path: '/sample-report'
+      fullPath: '/sample-report'
+      preLoaderRoute: typeof SampleReportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -325,6 +395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOrganizationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/quick-admin': {
+      id: '/_authenticated/quick-admin'
+      path: '/quick-admin'
+      fullPath: '/quick-admin'
+      preLoaderRoute: typeof AuthenticatedQuickAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/recommendations': {
       id: '/_authenticated/recommendations'
       path: '/recommendations'
@@ -346,6 +423,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/quick/$id': {
+      id: '/quick/$id'
+      path: '/quick/$id'
+      fullPath: '/quick/$id'
+      preLoaderRoute: typeof QuickIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/express-results/$id': {
       id: '/_authenticated/express-results/$id'
       path: '/express-results/$id'
@@ -360,6 +444,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReportIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/quick/$id/report': {
+      id: '/quick/$id/report'
+      path: '/report'
+      fullPath: '/quick/$id/report'
+      preLoaderRoute: typeof QuickIdReportRouteImport
+      parentRoute: typeof QuickIdRoute
+    }
+    '/api/public/qpay/callback': {
+      id: '/api/public/qpay/callback'
+      path: '/api/public/qpay/callback'
+      fullPath: '/api/public/qpay/callback'
+      preLoaderRoute: typeof ApiPublicQpayCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -371,6 +469,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedExpressAssessmentRoute: typeof AuthenticatedExpressAssessmentRoute
   AuthenticatedOrganizationsRoute: typeof AuthenticatedOrganizationsRoute
+  AuthenticatedQuickAdminRoute: typeof AuthenticatedQuickAdminRoute
   AuthenticatedRecommendationsRoute: typeof AuthenticatedRecommendationsRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -386,6 +485,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedExpressAssessmentRoute: AuthenticatedExpressAssessmentRoute,
   AuthenticatedOrganizationsRoute: AuthenticatedOrganizationsRoute,
+  AuthenticatedQuickAdminRoute: AuthenticatedQuickAdminRoute,
   AuthenticatedRecommendationsRoute: AuthenticatedRecommendationsRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
@@ -396,12 +496,26 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface QuickIdRouteChildren {
+  QuickIdReportRoute: typeof QuickIdReportRoute
+}
+
+const QuickIdRouteChildren: QuickIdRouteChildren = {
+  QuickIdReportRoute: QuickIdReportRoute,
+}
+
+const QuickIdRouteWithChildren =
+  QuickIdRoute._addFileChildren(QuickIdRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SampleReportRoute: SampleReportRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  QuickIdRoute: QuickIdRouteWithChildren,
+  ApiPublicQpayCallbackRoute: ApiPublicQpayCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

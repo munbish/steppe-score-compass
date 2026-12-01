@@ -397,7 +397,8 @@ export type Database = {
           created_at: string
           currency: string
           id: string
-          organization_id: string
+          organization_id: string | null
+          quick_assessment_id: string | null
           service: string
           status: string
         }
@@ -407,7 +408,8 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
-          organization_id: string
+          organization_id?: string | null
+          quick_assessment_id?: string | null
           service: string
           status?: string
         }
@@ -416,7 +418,8 @@ export type Database = {
           created_at?: string
           currency?: string
           id?: string
-          organization_id?: string
+          organization_id?: string | null
+          quick_assessment_id?: string | null
           service?: string
           status?: string
         }
@@ -426,6 +429,13 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_quick_assessment_id_fkey"
+            columns: ["quick_assessment_id"]
+            isOneToOne: true
+            referencedRelation: "quick_assessments"
             referencedColumns: ["id"]
           },
         ]
@@ -520,32 +530,50 @@ export type Database = {
           amount: number
           created_at: string
           currency: string
+          expires_at: string | null
           id: string
+          invoice_payload: Json | null
           order_id: string
-          organization_id: string
+          organization_id: string | null
+          paid_at: string | null
+          provider: string
           provider_reference: string | null
+          provider_status: string | null
           status: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
           currency?: string
+          expires_at?: string | null
           id?: string
+          invoice_payload?: Json | null
           order_id: string
-          organization_id: string
+          organization_id?: string | null
+          paid_at?: string | null
+          provider?: string
           provider_reference?: string | null
+          provider_status?: string | null
           status?: string
+          updated_at?: string
         }
         Update: {
           amount?: number
           created_at?: string
           currency?: string
+          expires_at?: string | null
           id?: string
+          invoice_payload?: Json | null
           order_id?: string
-          organization_id?: string
+          organization_id?: string | null
+          paid_at?: string | null
+          provider?: string
           provider_reference?: string | null
+          provider_status?: string | null
           status?: string
+          updated_at?: string
         }
         Relationships: [
           {
@@ -600,6 +628,7 @@ export type Database = {
       }
       quick_assessment_answers: {
         Row: {
+          answer_option: string | null
           answer_score: number
           answered_at: string
           assessment_id: string
@@ -611,6 +640,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          answer_option?: string | null
           answer_score: number
           answered_at?: string
           assessment_id: string
@@ -621,6 +651,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          answer_option?: string | null
           answer_score?: number
           answered_at?: string
           assessment_id?: string
@@ -655,15 +686,25 @@ export type Database = {
           completed_at: string | null
           created_at: string
           current_question: number
+          customer_email: string | null
+          customer_name: string | null
+          customer_phone: string | null
           employee_count: number | null
           id: string
+          language: string
           location: string | null
-          organization_id: string
+          organization_id: string | null
+          payment_status: string
+          privacy_consent_at: string | null
+          report_consent_at: string | null
+          resume_expires_at: string | null
+          resume_token_hash: string | null
+          scoring_config: NonNullable<Json>
           scoring_version: string
           started_at: string
           status: string
           updated_at: string
-          user_id: string
+          user_id: string | null
           years_in_operation: number | null
         }
         ComputedFields: never
@@ -674,15 +715,25 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           current_question?: number
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
           employee_count?: number | null
           id?: string
+          language?: string
           location?: string | null
-          organization_id: string
+          organization_id?: string | null
+          payment_status?: string
+          privacy_consent_at?: string | null
+          report_consent_at?: string | null
+          resume_expires_at?: string | null
+          resume_token_hash?: string | null
+          scoring_config?: NonNullable<Json>
           scoring_version?: string
           started_at?: string
           status?: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
           years_in_operation?: number | null
         }
         Update: {
@@ -692,15 +743,25 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           current_question?: number
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
           employee_count?: number | null
           id?: string
+          language?: string
           location?: string | null
-          organization_id?: string
+          organization_id?: string | null
+          payment_status?: string
+          privacy_consent_at?: string | null
+          report_consent_at?: string | null
+          resume_expires_at?: string | null
+          resume_token_hash?: string | null
+          scoring_config?: NonNullable<Json>
           scoring_version?: string
           started_at?: string
           status?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
           years_in_operation?: number | null
         }
         Relationships: [
@@ -720,40 +781,107 @@ export type Database = {
           },
         ]
       }
+      quick_product_settings: {
+        Row: {
+          category_weights: NonNullable<Json>
+          currency: string
+          id: boolean
+          price: number
+          recipient_name: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_weights: NonNullable<Json>
+          currency?: string
+          id?: boolean
+          price?: number
+          recipient_name?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          category_weights?: NonNullable<Json>
+          currency?: string
+          id?: boolean
+          price?: number
+          recipient_name?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_product_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quick_public_rate_limits: {
+        Row: {
+          key: string
+          request_count: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          request_count: number
+          window_start: string
+        }
+        Update: {
+          key?: string
+          request_count?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       quick_report_records: {
         Row: {
           assessment_id: string
           created_at: string
           generated_at: string | null
+          generation_attempts: number
           id: string
+          last_error: string | null
+          report_content: Json | null
           report_status: string
           report_storage_path: string | null
           report_version: string
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
           assessment_id: string
           created_at?: string
           generated_at?: string | null
+          generation_attempts?: number
           id?: string
+          last_error?: string | null
+          report_content?: Json | null
           report_status?: string
           report_storage_path?: string | null
           report_version: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           assessment_id?: string
           created_at?: string
           generated_at?: string | null
+          generation_attempts?: number
           id?: string
+          last_error?: string | null
+          report_content?: Json | null
           report_status?: string
           report_storage_path?: string | null
           report_version?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -1115,6 +1243,15 @@ export type Database = {
         Args: { _organization_id: string; _project_owner: string }
         Returns: boolean
       }
+      claim_quick_report: { Args: { _assessment_id: string }; Returns: boolean }
+      complete_quick_public_assessment: {
+        Args: { _payload: Json }
+        Returns: string
+      }
+      create_quick_public_assessment: {
+        Args: { _token_hash: string }
+        Returns: string
+      }
       editable_org_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       get_organization_contacts: {
         Args: { _organization_id: string }
@@ -1125,6 +1262,10 @@ export type Database = {
           work_email: string
         }[]
       }
+      get_quick_public_assessment: {
+        Args: { _id: string; _token_hash: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1134,18 +1275,28 @@ export type Database = {
       }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       managed_org_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      quick_admin_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
       quick_assert_version: { Args: { _version: string }; Returns: undefined }
       quick_authorized_org_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
       quick_maturity_level: { Args: { _score: number }; Returns: string }
+      quick_public_rate_limit: {
+        Args: { _key: string; _limit: number; _window_seconds: number }
+        Returns: boolean
+      }
       ratio_value: {
         Args: { a: number; b: number; m?: number }
         Returns: number
       }
+      record_quick_payment_verification: {
+        Args: { _payload: Json }
+        Returns: string
+      }
       save_assessment_bundle: { Args: { _payload: Json }; Returns: string }
       save_quick_assessment: { Args: { _payload: Json }; Returns: string }
+      save_quick_public_answer: { Args: { _payload: Json }; Returns: number }
     }
     Enums: {
       app_role: "super_admin" | "consultant" | "business_owner" | "staff"

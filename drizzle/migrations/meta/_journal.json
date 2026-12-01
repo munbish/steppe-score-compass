@@ -120,6 +120,55 @@
       "when": 1795965592018,
       "tag": "0016_phase_three_verification_fixture_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796143411858,
+      "tag": "0017_quick_score_v2_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796143473723,
+      "tag": "0018_quick_score_v2_definitions",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796143510809,
+      "tag": "0019_quick_score_v2_version_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796143533784,
+      "tag": "0020_quick_score_v2_access_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796143566791,
+      "tag": "0021_quick_score_v2_assessment_transactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796143594831,
+      "tag": "0022_quick_score_v2_payment_and_report_transactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796144096088,
+      "tag": "0023_quick_score_v2_answer_guard_fix",
+      "breakpoints": true
     }
   ]
 }

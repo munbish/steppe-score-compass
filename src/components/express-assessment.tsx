@@ -1,24 +1,18 @@
 import {useEffect,useState} from 'react';
 import {Link,useBlocker,useNavigate} from '@tanstack/react-router';
-import {useQueryClient,useSuspenseQuery} from '@tanstack/react-query';
+import {useQueryClient} from '@tanstack/react-query';
 import {useServerFn} from '@tanstack/react-start';
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import {ArrowLeft,ArrowRight,Check,CheckCircle2,Clock3,Layers,LoaderCircle,Save,ShieldCheck} from 'lucide-react';
 import {toast} from 'sonner';
 import {Button} from '@/components/ui/button';
 import {Progress} from '@/components/ui/progress';
-import {expressAccessOptions} from '@/lib/express.queries';
-import {EXPRESS_VERSION,expressAnswerLabels,expressBusinessTypes,expressProgress,expressSaveSchema,expressTypeLabel,type ExpressAnswers} from '@/lib/express';
+import {expressAnswerLabels,expressProgress,expressSaveSchema,expressTypeLabel,type ExpressAnswers} from '@/lib/express';
 import {saveExpress,type ExpressDetail} from '@/lib/express.functions';
 import {ExpressResultView} from './express-result';
 
 export function ExpressIntroduction(){
- const {data}=useSuspenseQuery(expressAccessOptions);const navigate=useNavigate();const save=useServerFn(saveExpress);const qc=useQueryClient();
- const available=data.organizations.filter(o=>o.canCreate);const [org,setOrg]=useState(available[0]?.id??'');const [type,setType]=useState('');const [busy,setBusy]=useState(false);
- async function start(){setBusy(true);try{const result=await save({data:expressSaveSchema.parse({organization_id:org,business_type:type,scoring_version:EXPRESS_VERSION,current_question:1,answers:{},action:'save'})});await qc.invalidateQueries({queryKey:['express','history']});await navigate({to:'/express-assessment',search:{id:result.id}})}catch(e){toast.error(e instanceof Error?e.message:'Үнэлгээ эхлүүлэхэд алдаа гарлаа.')}finally{setBusy(false)}}
- return <div className="express-page"><div className="express-introduction"><span className="express-eyebrow"><ShieldCheck size={16}/>Бизнесийн төлөвшлийн үнэлгээ</span><h1>FOOD BIZ SCORE EXPRESS</h1><p className="express-intro-copy">Танай бизнесийн удирдлага болон үйл ажиллагааны нийтлэг төлөвшлийг үнэлнэ.</p><div className="express-facts"><span><CheckCircle2/>30 шалгуур</span><span><Layers/>8 үнэлгээний ангилал</span><span><Clock3/>5 минут орчим</span></div>
- {available.length>0?<form className="express-start-form" onSubmit={e=>{e.preventDefault();void start()}}><div className="field"><label htmlFor="express-org">Байгууллага</label><select id="express-org" value={org} onChange={e=>setOrg(e.target.value)} disabled={busy} required>{available.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></div><div className="field"><label htmlFor="express-type">Бизнесийн төрөл</label><select id="express-type" value={type} onChange={e=>setType(e.target.value)} disabled={busy} required><option value="" disabled>Бизнесийн төрлөө сонгоно уу</option>{expressBusinessTypes.map(([code,label])=><option key={code} value={code}>{label}</option>)}</select></div><Button type="submit" size="lg" disabled={busy||!org||!type}>{busy?<LoaderCircle className="animate-spin"/>:<ArrowRight/>}Үнэлгээ эхлүүлэх</Button></form>:<section className="py-6"><p className="text-muted-foreground mb-4">{data.organizations.length?'Шинэ үнэлгээг байгууллагын эзэмшигч эсвэл админ эхлүүлнэ. Та эхэлсэн үнэлгээг самбараас үргэлжлүүлж болно.':'Эхлээд байгууллагаа бүртгэнэ үү.'}</p><Button asChild variant="outline"><Link to={data.organizations.length?'/dashboard':'/organizations'}>Байгууллагууд ба үнэлгээ</Link></Button></section>}
- <Button asChild variant="link" className="px-0 mt-5"><Link to="/dashboard"><ArrowLeft/>Самбар руу буцах</Link></Button></div><section className="border-t pt-6"><h2 className="text-lg font-semibold">Нийтлэг үнэлгээний хүрээ</h2><p className="text-muted-foreground text-sm mt-2">Хууль эрх зүй, чанар, үйл ажиллагаа, санхүү, борлуулалт, хэрэглэгч, хүний нөөц болон өсөлтийн удирдлага.</p></section></div>;
+ return <div className="express-page"><div className="express-introduction"><span className="express-eyebrow"><ShieldCheck size={16}/>Express түүх</span><h1>30 асуулттай Express шинээр эхлүүлэхгүй</h1><p className="express-intro-copy">Өмнөх 30 асуулттай үнэлгээний түүх ба дууссан үр дүн хэвээр хадгалагдана. Шинэ Quick Score 2.0 үнэлгээ 15 асуулттай бөгөөд нүүр хуудсаас бүртгэлгүй эхлүүлж болно.</p><div className="express-facts"><span><CheckCircle2/>Түүх хадгалагдсан</span><span><Layers/>Шинэ 15 асуулт</span><span><Clock3/>3–5 минут</span></div><div className="flex flex-wrap gap-3"><Button asChild><Link to="/">Quick Score 2.0 эхлүүлэх<ArrowRight/></Link></Button><Button asChild variant="outline"><Link to="/dashboard">Түүх ба самбар</Link></Button></div></div></div>;
 }
 
 export function ExpressAssessmentForm({detail}:{detail:ExpressDetail}){
