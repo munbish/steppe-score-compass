@@ -7,6 +7,7 @@ import { QUICK_V2_VERSION, quickV2AccessSchema, quickV2AnswerSchema, quickV2Cont
 import { approveQuickMockByAccess, createQuickInvoiceForAssessment, hashQuickToken, quickRateLimit, quickReportDownloadUrl, readQuickPublic, verifyQuickPaymentByAccess } from './quick-v2.server';
 import { generateQuickReportForAssessment } from './quick-report.server';
 import { requireVerifiedPhone } from './verify-mn.server';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
 function fingerprint() {
   return getRequestHeader('cf-connecting-ip') ?? getRequestHeader('x-forwarded-for') ?? 'local';
@@ -102,7 +103,9 @@ export const verifyQuickV2Payment = createServerFn({ method: 'POST' }).inputVali
   return readQuickPublic(data.id, data.token);
 });
 
-export const approveQuickV2MockPayment = createServerFn({ method: 'POST' }).inputValidator(quickV2AccessSchema).handler(async ({ data }) => {
+export const approveQuickV2MockPayment = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(quickV2AccessSchema).handler(async ({ data, context }) => {
+  const { data: isAdmin, error: roleError } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'super_admin' });
+  if (roleError || !isAdmin) throw new Error('Туршилтын төлбөрийг зөвхөн Super Admin батлах эрхтэй.');
   await quickRateLimit(fingerprint(), `mock:${data.id}`, 20);
   await approveQuickMockByAccess(data.id, data.token);
   const detail = await verifyQuickPaymentByAccess(data.id, data.token, qpayConfig());
