@@ -71,7 +71,8 @@ async function request(config: { apiKey: string }, path: string, init: RequestIn
 
 export async function createQPayInvoice(config: QPayConfig, input: QPayInvoiceInput, transport: Transport = fetch) {
   if (!hasQPayCredentials(config)) {
-    return { provider: 'mock', reference: `mock-${input.orderId}`, payload: { sandbox: true, amount: input.amount, currency: 'MNT' }, expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString() };
+    // Never fall back to a fake invoice: a missing key must surface as an error, not a free report.
+    throw new QPayError(401, 'Төлбөрийн үйлчилгээний холболт тохируулагдаагүй байна.');
   }
   const body: Record<string, unknown> = { amount: input.amount, description: input.description.slice(0, 100) };
   if (input.callbackUrl) body['callbackUrl'] = input.callbackUrl;
