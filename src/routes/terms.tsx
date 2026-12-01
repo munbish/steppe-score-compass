@@ -55,7 +55,7 @@ function Terms() {
       <Link to="/" className="quick-back-link"><ArrowLeft size={16} />Нүүр рүү буцах</Link>
       <div className="quick-legal-heading"><span className="quick-kicker"><Scale size={15} />Үйлчилгээний нөхцөл</span><h1>Нөхцөл<br /><em>тодорхой,</em> үйлчилгээ ойлгомжтой.</h1><p>Quick Score үнэлгээний төлбөр, тайлан, хариуцлага болон ашиглах журам.</p><small>Сүүлд шинэчлэгдсэн: 2026-12-01</small></div>
       <div className="quick-legal-body">{sections.map((section) => <section key={section.title}><h2>{section.title}</h2><p>{section.body}</p></section>)}</div>
-      <aside className="quick-legal-contact"><h2>Холбоо барих, Асуух зүйл байвал</h2><p>Тайлан, төлбөр, эсвэл компаниа нарийвчлалтай шинжлүүлэх талаар асуух зүйл байвал хуудас руу мессеж бичээрэй.</p></aside>
+      <aside className="quick-legal-contact"><h2>Холбоо барих</h2><p>Тайлан, төлбөр эсвэл компаниа нарийвчлан шинжлүүлэхтэй холбоотой асуулт байвал <a href="sms:91664498">91664498</a> дугаарт «Тусламж» гэж мессеж бичээрэй. Баярлалаа.</p></aside>
     </main>
     <footer className="quick-footer"><Brand /><p>© 2026 FOOD BIZ SCORE MONGOLIA</p><nav className="quick-legal-links"><Link to="/privacy">Нууцлалын бодлого</Link><Link to="/terms">Үйлчилгээний нөхцөл</Link></nav></footer>
   </div>;
