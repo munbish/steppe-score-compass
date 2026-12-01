@@ -92,7 +92,7 @@ export async function createQPayInvoice(config: QPayConfig, input: QPayInvoiceIn
   return {
     provider: 'qpay',
     reference: invoice.invoiceId,
-    payload: { invoice_id: invoice.invoiceId, qr_text: invoice.qrText ?? null, qr_image: invoice.qrImage ?? null, urls: invoice.urls ?? [], expires_at: expiresAt },
+    payload: { invoice_id: invoice.invoiceId, qr_text: invoice.qrText ?? null, qr_image: invoice.qrImage ?? null, urls: (invoice.urls ?? []).map((u) => ({ name: u.name, link: u.link, logo: u.logo ?? null })), expires_at: expiresAt },
     expiresAt,
   };
 }
