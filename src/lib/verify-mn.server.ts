@@ -43,11 +43,21 @@ async function signingKey(secret: string) {
 export async function createVerifySession(config: Config, assessmentId: string, phone: string, transport: Transport = fetch) {
   verifyPhoneSchema.parse(phone);
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const text = Array.from(crypto.getRandomValues(new Uint8Array(6)), (value) => alphabet[value % alphabet.length]).join('');
-  const session = verifySessionSchema.parse(await request('/sessions', {
-    method: 'POST', headers: { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, text }), // Default shortcode; deliberately no callback URL.
-  }, transport));
+  let text = ''; let session: z.infer<typeof verifySessionSchema> | undefined;
+  for (let attempt = 0; attempt < 3 && !session; attempt++) {
+    text = Array.from(crypto.getRandomValues(new Uint8Array(4)), (value) => alphabet[value % alphabet.length]).join('');
+    try {
+      session = verifySessionSchema.parse(await request('/sessions', {
+        method: 'POST', headers: { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, text }), // Default shortcode; deliberately no callback URL.
+      }, transport));
+    } catch (error) {
+      // 409: same phone + text already active; retry with a fresh text.
+      if (error instanceof VerifyMnError && error.statusCode === 409 && attempt < 2) continue;
+      throw error;
+    }
+  }
+  if (!session) throw new VerifyMnError(409, 'CONFLICT', 'Идэвхтэй баталгаажуулах хүсэлт байна. Түр хүлээгээд дахин оролдоно уу.');
   if (session.phone !== phone || session.text !== text || Date.parse(session.expiresAt) <= Date.now()) {
     throw new Error('Баталгаажуулах хүсэлтийн мэдээлэл тохирохгүй байна.');
   }

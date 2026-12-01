@@ -26,8 +26,9 @@ export const Route = createFileRoute('/api/public/qpay/callback')({
           await supabaseAdmin.rpc('record_quick_payment_verification', { _payload: {
             order_id: payment.order_id, provider_reference: parsed.data.invoiceId, provider_status: 'PAID', verified: true,
           } });
-          // The report is generated when the customer's page next checks the order,
-          // keeping this response inside the provider's 3-second window.
+          // Short-timeout receipt attempt; an unanswered request is retried later with the same key.
+          const { issueEbarimtForOrder } = await import('@/lib/ebarimt.server');
+          await issueEbarimtForOrder(payment.order_id, { deliver: false, timeoutMs: 1200 });
           return Response.json({ received: true });
         } catch {
           return Response.json({ received: true });

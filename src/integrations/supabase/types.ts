@@ -396,8 +396,16 @@ export type Database = {
           amount: number
           created_at: string
           currency: string
+          ebarimt_attempts: number
+          ebarimt_consumer_no: string | null
+          ebarimt_customer_reg_no: string | null
+          ebarimt_ddtd: string | null
+          ebarimt_next_attempt_at: string | null
+          ebarimt_receipt_delivered: boolean
+          ebarimt_status: string | null
           id: string
           organization_id: string | null
+          phone: string | null
           quick_assessment_id: string | null
           service: string
           status: string
@@ -407,8 +415,16 @@ export type Database = {
           amount?: number
           created_at?: string
           currency?: string
+          ebarimt_attempts?: number
+          ebarimt_consumer_no?: string | null
+          ebarimt_customer_reg_no?: string | null
+          ebarimt_ddtd?: string | null
+          ebarimt_next_attempt_at?: string | null
+          ebarimt_receipt_delivered?: boolean
+          ebarimt_status?: string | null
           id?: string
           organization_id?: string | null
+          phone?: string | null
           quick_assessment_id?: string | null
           service: string
           status?: string
@@ -417,8 +433,16 @@ export type Database = {
           amount?: number
           created_at?: string
           currency?: string
+          ebarimt_attempts?: number
+          ebarimt_consumer_no?: string | null
+          ebarimt_customer_reg_no?: string | null
+          ebarimt_ddtd?: string | null
+          ebarimt_next_attempt_at?: string | null
+          ebarimt_receipt_delivered?: boolean
+          ebarimt_status?: string | null
           id?: string
           organization_id?: string | null
+          phone?: string | null
           quick_assessment_id?: string | null
           service?: string
           status?: string
@@ -695,6 +719,7 @@ export type Database = {
           location: string | null
           organization_id: string | null
           payment_status: string
+          phone_verified_at: string | null
           privacy_consent_at: string | null
           report_consent_at: string | null
           resume_expires_at: string | null
@@ -705,6 +730,7 @@ export type Database = {
           status: string
           updated_at: string
           user_id: string | null
+          verified_phone: string | null
           years_in_operation: number | null
         }
         ComputedFields: never
@@ -724,6 +750,7 @@ export type Database = {
           location?: string | null
           organization_id?: string | null
           payment_status?: string
+          phone_verified_at?: string | null
           privacy_consent_at?: string | null
           report_consent_at?: string | null
           resume_expires_at?: string | null
@@ -734,6 +761,7 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string | null
+          verified_phone?: string | null
           years_in_operation?: number | null
         }
         Update: {
@@ -752,6 +780,7 @@ export type Database = {
           location?: string | null
           organization_id?: string | null
           payment_status?: string
+          phone_verified_at?: string | null
           privacy_consent_at?: string | null
           report_consent_at?: string | null
           resume_expires_at?: string | null
@@ -762,6 +791,7 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string | null
+          verified_phone?: string | null
           years_in_operation?: number | null
         }
         Relationships: [

@@ -48,3 +48,6 @@ use the editor.
 - Verify.MN sessions use a server-only adapter with callback omitted; polling is sequential every three seconds to avoid registering temporary callbacks.
 - Phone verification tickets are HMAC-bound to the assessment, phone, provider session and expiry; completion rechecks Verify.MN rather than trusting browser verification state.
 - QPay runs through Verify.MN (api.verify.mn) using VERIFY_API_KEY with the order id as Idempotency-Key; the unsigned GET callback is only a hint and every payment is re-checked with the provider and recorded via the idempotent RPC, so duplicate or late signals never double-count.
+- Verify.MN eBarimt and phone checks run in TanStack server code (process.env VERIFY_API_KEY), not new Edge Functions; the platform forbids new Edge Functions and the key stays server-only either way.
+- eBarimt uses Idempotency-Key "ebarimt-<order id>" forever and stores only the ДДТД; lottery/qrData are returned to the customer once (first issue or a same-key replay) and never persisted or logged.
+- Quick Score answers require a server-recorded verified phone (quick_assessments.verified_phone), set only after Verify.MN confirms the session.

@@ -54,6 +54,8 @@ export const quickV2ContactSchema = quickV2AccessSchema.extend({
   customer_email: z.string().trim().email().max(254),
   customer_phone: z.union([z.literal(''), verifyPhoneSchema]),
   phone_verification_ticket: z.string().min(1).max(2000).optional(),
+  ebarimt_customer_reg_no: z.union([z.literal(''), z.string().trim().regex(/^[0-9]{7}$/, 'Байгууллагын регистр 7 оронтой байна.')]).optional(),
+  ebarimt_consumer_no: z.union([z.literal(''), z.string().trim().regex(/^[0-9]{8}$/, 'Иргэний eBarimt код 8 оронтой байна.')]).optional(),
   privacy_accepted: z.literal(true),
   report_accepted: z.literal(true),
 });
@@ -77,6 +79,8 @@ export const quickV2PublicDetailSchema = z.object({
   customer_name: z.string().nullable(),
   customer_email: z.string().nullable(),
   customer_phone: z.string().nullable(),
+  verified_phone: z.string().nullable().optional(),
+  phone_verified_at: z.string().nullable().optional(),
   language: z.string(),
   payment_status: z.string(),
   resume_expires_at: z.string(),
@@ -100,10 +104,16 @@ export const quickV2PublicDetailSchema = z.object({
     provider_reference: z.string().nullable(),
     invoice_payload: z.record(z.string(), z.json()).nullable(),
     expires_at: z.string().nullable(),
+    ebarimt_ddtd: z.string().nullable().optional(),
+    ebarimt_status: z.string().nullable().optional(),
+    ebarimt_customer_reg_no: z.string().nullable().optional(),
+    ebarimt_consumer_no: z.string().nullable().optional(),
   }).nullable(),
   report: z.object({ status: z.string(), generated_at: z.string().nullable(), attempts: z.number().int() }).nullable(),
 });
 export type QuickV2PublicDetail = z.infer<typeof quickV2PublicDetailSchema>;
+export type QuickV2Receipt = { ddtd: string; amount: number; vat: number | null; lottery: string | null; qrData: string | null; date: string | null };
+
 export type QuickV2CategoryScore = z.infer<typeof categoryScoreSchema>;
 
 export function quickV2BusinessLabel(code: string) {
