@@ -1,4 +1,7 @@
 # FOOD BIZ SCORE MVP
+- [ ] Verify.MN: server-side session adapter and verification-rule tests
+- [ ] Verify.MN: connect credentials and verify a real phone (waiting on service connection)
+- [ ] Verify.MN: place the phone verification interface (waiting on owner choice)
 - [x] Confirm foodbizscore.com email infrastructure is active
 - [x] Set up branded authentication email templates using the verified sender domain; publish required for live activation
 - [ ] Quick Score V2: remove "Нэвтрэх" link from public landing header
