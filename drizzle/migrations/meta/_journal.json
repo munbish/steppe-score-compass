@@ -169,6 +169,20 @@
       "when": 1796144096088,
       "tag": "0023_quick_score_v2_answer_guard_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796155173709,
+      "tag": "0024_quick_score_v21_exact_questions",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796156005642,
+      "tag": "0025_quick_score_v21_result_bands",
+      "breakpoints": true
     }
   ]
 }

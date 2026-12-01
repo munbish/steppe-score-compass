@@ -77,7 +77,7 @@ export const completeQuickV2Assessment = createServerFn({ method: 'POST' }).inpu
     privacy_accepted: data.privacy_accepted,
     report_accepted: data.report_accepted,
   } });
-  if (error) throw new Error('Мэдээллээ бүрэн оруулж, бүх 15 асуултад хариулсан эсэхээ шалгана уу.');
+  if (error) { console.error('[quick-complete]', error.message); throw new Error('Мэдээллээ бүрэн оруулж, бүх 15 асуултад хариулсан эсэхээ шалгана уу.'); }
   const origin = new URL(getRequest().url).origin;
   return createQuickInvoiceForAssessment(data.id, data.token, origin, qpayConfig());
 });

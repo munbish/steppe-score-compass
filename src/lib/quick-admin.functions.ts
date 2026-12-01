@@ -6,6 +6,8 @@ import type { Database } from '@/integrations/supabase/types';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { generateQuickReportForAssessment } from './quick-report.server';
 
+const quickScoreVersions = ['quick-2.0', 'quick-2.1'];
+
 async function requireAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data, error } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'super_admin' });
   if (error || !data) throw new Error('Энэ хэсэгт зөвхөн Супер Админ хандаж болно.');
@@ -27,7 +29,7 @@ const settingsSchema = z.object({
 
 export const getQuickV2Admin = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ search: z.string().max(120), page: z.number().int().min(0).max(10000) })).handler(async ({ data, context }) => {
   await requireAdmin(context);
-  let query = context.supabase.from('quick_assessments').select('id,business_name,customer_name,customer_email,business_type,status,payment_status,created_at,completed_at,quick_score_results(total_score,maturity_level),orders(id,status,amount,payments(id,status,provider,provider_reference)),quick_report_records(report_status,report_version,generation_attempts,last_error)', { count: 'exact' }).eq('scoring_version', 'quick-2.0').order('created_at', { ascending: false }).order('id').range(data.page * 25, data.page * 25 + 24);
+  let query = context.supabase.from('quick_assessments').select('id,business_name,customer_name,customer_email,business_type,status,payment_status,created_at,completed_at,quick_score_results(total_score,maturity_level),orders(id,status,amount,payments(id,status,provider,provider_reference)),quick_report_records(report_status,report_version,generation_attempts,last_error)', { count: 'exact' }).in('scoring_version', quickScoreVersions).order('created_at', { ascending: false }).order('id').range(data.page * 25, data.page * 25 + 24);
   const search = data.search.trim();
   if (z.string().uuid().safeParse(search).success) query = query.eq('id', search);
   else if (search) {
@@ -45,14 +47,16 @@ export const getQuickV2Admin = createServerFn({ method: 'POST' }).middleware([re
 
 export const getQuickV2AdminDetail = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ data, context }) => {
   await requireAdmin(context);
-  const [assessment, answers, result, categories] = await Promise.all([
-    context.supabase.from('quick_assessments').select('id,business_name,business_type,customer_name,customer_email,customer_phone,language,status,payment_status,created_at,completed_at,privacy_consent_at,report_consent_at,orders(id,service,amount,currency,status,created_at,payments(id,status,provider,provider_reference,provider_status,paid_at)),quick_report_records(report_status,report_version,generation_attempts,last_error,generated_at)').eq('id', data.id).eq('scoring_version', 'quick-2.0').single(),
-    context.supabase.from('quick_assessment_answers').select('answer_score,answer_option,answered_at,quick_scoring_criteria(criterion_code,question_mn,display_order)').eq('assessment_id', data.id).eq('scoring_version', 'quick-2.0').limit(15),
+  const assessmentQuery = await context.supabase.from('quick_assessments').select('id,business_name,business_type,customer_name,customer_email,customer_phone,language,status,payment_status,created_at,completed_at,privacy_consent_at,report_consent_at,scoring_version,orders(id,service,amount,currency,status,created_at,payments(id,status,provider,provider_reference,provider_status,paid_at)),quick_report_records(report_status,report_version,generation_attempts,last_error,generated_at)').eq('id', data.id).in('scoring_version', quickScoreVersions).single();
+  if (assessmentQuery.error || !assessmentQuery.data) throw new Error('Үнэлгээний дэлгэрэнгүй мэдээлэл уншигдсангүй.');
+  const version = assessmentQuery.data.scoring_version;
+  const [answers, result, categories] = await Promise.all([
+    context.supabase.from('quick_assessment_answers').select('answer_score,answer_option,answered_at,quick_scoring_criteria(criterion_code,question_mn,display_order)').eq('assessment_id', data.id).eq('scoring_version', version).limit(15),
     context.supabase.from('quick_score_results').select('total_score,maturity_level,category_scores,calculated_at').eq('assessment_id', data.id).maybeSingle(),
-    context.supabase.from('quick_scoring_categories').select('category_code,name_mn,display_order').eq('scoring_version', 'quick-2.0').order('display_order').limit(6),
+    context.supabase.from('quick_scoring_categories').select('category_code,name_mn,display_order').eq('scoring_version', version).order('display_order').limit(6),
   ]);
-  if (assessment.error || answers.error || result.error || categories.error) throw new Error('Үнэлгээний дэлгэрэнгүй мэдээлэл уншигдсангүй.');
-  return { assessment: assessment.data, answers: answers.data ?? [], result: result.data, categories: categories.data ?? [] };
+  if (answers.error || result.error || categories.error) throw new Error('Үнэлгээний дэлгэрэнгүй мэдээлэл уншигдсангүй.');
+  return { assessment: assessmentQuery.data, answers: answers.data ?? [], result: result.data, categories: categories.data ?? [] };
 });
 
 export const updateQuickV2Settings = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(settingsSchema).handler(async ({ data, context }) => {
@@ -64,17 +68,17 @@ export const updateQuickV2Settings = createServerFn({ method: 'POST' }).middlewa
 
 export const retryQuickV2AdminReport = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ data, context }) => {
   await requireAdmin(context);
-  const { data: assessment, error } = await context.supabase.from('quick_assessments').select('id,status,payment_status').eq('id', data.id).eq('scoring_version', 'quick-2.0').single();
+  const { data: assessment, error } = await context.supabase.from('quick_assessments').select('id,status,payment_status').eq('id', data.id).in('scoring_version', quickScoreVersions).single();
   if (error || assessment.status !== 'completed' || assessment.payment_status !== 'PAID') throw new Error('Зөвхөн төлбөр баталгаажсан үнэлгээний тайланг дахин үүсгэнэ.');
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  await supabaseAdmin.from('quick_report_records').update({ report_status: 'failed', last_error: null }).eq('assessment_id', data.id).eq('report_version', 'quick-2.0').in('report_status', ['failed', 'generating', 'generated']);
+  await supabaseAdmin.from('quick_report_records').update({ report_status: 'failed', last_error: null }).eq('assessment_id', data.id).in('report_version', quickScoreVersions).in('report_status', ['failed', 'generating', 'generated']);
   await generateQuickReportForAssessment(data.id, new URL(getRequest().url).origin);
   return { ok: true };
 });
 
 export const downloadQuickV2AdminReport = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ data, context }) => {
   await requireAdmin(context);
-  const { data: report, error } = await context.supabase.from('quick_report_records').select('report_storage_path,report_status').eq('assessment_id', data.id).eq('report_version', 'quick-2.0').single();
+  const { data: report, error } = await context.supabase.from('quick_report_records').select('report_storage_path,report_status').eq('assessment_id', data.id).in('report_version', quickScoreVersions).single();
   if (error || report.report_status !== 'generated' || !report.report_storage_path) throw new Error('Бэлэн тайлан олдсонгүй.');
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { data: signed, error: signError } = await supabaseAdmin.storage.from('quick-reports').createSignedUrl(report.report_storage_path, 3600, { download: `food-biz-score-${data.id}.pdf` });

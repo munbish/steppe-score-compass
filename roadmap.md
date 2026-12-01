@@ -1,6 +1,9 @@
 # FOOD BIZ SCORE MVP
 - [x] Confirm foodbizscore.com email infrastructure is active
 - [x] Set up branded authentication email templates using the verified sender domain; publish required for live activation
+- [ ] Quick Score V2: remove "Нэвтрэх" link from public landing header
+- [ ] Quick Score V2: align live definitions with the owner's master Excel (exact questions, per-question answer labels, Quick Score maturity bands)
+- [ ] Quick Score V2: add Privacy and Terms pages using the owner's contact-by-page-message wording
 - [ ] Quick Score V2: audit current schema, routes, scoring, security, payments, email and reference UX
 - [ ] Quick Score V2: preserve historical V1.1/Professional data; add versioned public assessment and secure resume
 - [ ] Quick Score V2: premium public landing, 15-question mobile quiz, contact/consent and deterministic results

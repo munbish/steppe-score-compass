@@ -1,9 +1,12 @@
-import {render,waitFor,cleanup} from '@testing-library/react';
-import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
+import {render,cleanup,screen} from '@testing-library/react';
+import {afterEach,describe,expect,it,vi} from 'vitest';
+import type {ReactNode} from 'react';
 
-const {navigate,session}=vi.hoisted(()=>({navigate:vi.fn(),session:{user:null as {id:string}|null,loading:false}}));
-vi.mock('@/components/session',()=>({useSession:()=>session}));
-vi.mock('@tanstack/react-router',async importOriginal=>({...await importOriginal<typeof import('@tanstack/react-router')>(),useNavigate:()=>navigate}));
+vi.mock('@tanstack/react-router',async importOriginal=>({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link:({to,children,...rest}:{to:string;children:ReactNode})=><a href={to}{...rest}>{children}</a>,
+  useNavigate:()=>vi.fn(),
+}));
 
 import {Route} from '@/routes/index';
 
@@ -13,26 +16,26 @@ function renderHome(){
  return render(<Home/>);
 }
 
-describe('Homepage entry',()=>{
- beforeEach(()=>{navigate.mockReset();session.user=null;session.loading=false});
+describe('Public Quick Score landing',()=>{
  afterEach(cleanup);
- it('opens registration and sign-in for visitors',async()=>{
+ it('offers the assessment and its price without a session',()=>{
   renderHome();
-  await waitFor(()=>expect(navigate).toHaveBeenCalledWith({to:'/auth',replace:true}));
+  expect(screen.getByText('15 асуулт')).toBeTruthy();
+  expect(screen.getByText('8,000₮')).toBeTruthy();
+  expect(screen.getAllByText('Үнэлгээгээ эхлүүлэх').length).toBeGreaterThan(0);
  });
- it('preserves the workspace entry for signed-in users',async()=>{
-  session.user={id:'signed-in-user'};
+ it('does not offer a standalone sign-in link',()=>{
   renderHome();
-  await waitFor(()=>expect(navigate).toHaveBeenCalledWith({to:'/dashboard',replace:true}));
+  expect(screen.queryByText('Нэвтрэх')).toBeNull();
  });
- it('waits for the session before choosing a destination',()=>{
-  session.loading=true;
-  const {rerender}=renderHome();
-  expect(navigate).not.toHaveBeenCalled();
-  session.loading=false;
-  const Home=Route.options.component;
-  if(!Home)throw new Error('Missing homepage');
-  rerender(<Home/>);
-  expect(navigate).toHaveBeenCalledWith({to:'/auth',replace:true});
+ it('links the privacy policy and the terms of service',()=>{
+  renderHome();
+  expect(screen.getByText('Нууцлалын бодлого')).toBeTruthy();
+  expect(screen.getByText('Үйлчилгээний нөхцөл')).toBeTruthy();
+ });
+ it('names the six categories exactly as the approved master file',()=>{
+  renderHome();
+  expect(screen.getByText('Хүнсний өртөг ба нөөц')).toBeTruthy();
+  expect(screen.getByText('Бизнесийн удирдлага ба стратеги')).toBeTruthy();
  });
 });

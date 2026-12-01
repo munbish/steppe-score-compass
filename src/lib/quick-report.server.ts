@@ -3,7 +3,7 @@ import fontkit from '@pdf-lib/fontkit';
 import { streamResponse } from '@lovable.dev/ai-gateway';
 import { z } from 'zod';
 import fontAsset from '@/assets/quick-report-font.ttf.asset.json';
-import { quickV2AnswerLabels, quickV2BusinessLabel } from './quick-v2';
+import { quickV2AnswerOptions, quickV2BusinessLabel, quickV2MaturityLabels } from './quick-v2';
 
 const categoryCodes = ['financial_management', 'food_cost_inventory', 'operations_safety', 'human_resources', 'customer_marketing', 'strategy'] as const;
 const reportContentSchema = z.object({
@@ -137,6 +137,7 @@ async function buildPdf(input: {
   completedAt: string;
   totalScore: number;
   maturity: string;
+  methodology: string;
   categories: Array<{ category_code: string; name_mn: string; percent: number; raw_score: number; max_score: number }>;
   content: ReportContent;
   origin: string;
@@ -164,7 +165,7 @@ async function buildPdf(input: {
   cover.drawText('/ 100', { x: pageWidth / 2 - 20, y: 292, font, size: 12, color: colors.white });
   cover.drawText(input.maturity, { x: margin, y: 165, font, size: 13, color: colors.white });
   cover.drawText(`Үнэлгээний ID: ${input.assessmentId}`, { x: margin, y: 125, font, size: 9, color: rgb(0.75, 0.74, 0.8) });
-  cover.drawText(`Огноо: ${input.completedAt.slice(0, 10)}  ·  Аргачлал: Quick Score 2.0`, { x: margin, y: 105, font, size: 9, color: rgb(0.75, 0.74, 0.8) });
+  cover.drawText(`Огноо: ${input.completedAt.slice(0, 10)}  ·  Аргачлал: ${input.methodology}`, { x: margin, y: 105, font, size: 9, color: rgb(0.75, 0.74, 0.8) });
   cover.drawText('1 / 12', { x: pageWidth - margin - 35, y: 26, font, size: 8, color: rgb(0.75, 0.74, 0.8) });
 
   let part = addPage(document, font, 2, 'Танилцуулга');
@@ -239,26 +240,28 @@ async function buildPdf(input: {
 
 export async function generateQuickReportForAssessment(assessmentId: string, origin: string) {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const { data: existing } = await supabaseAdmin.from('quick_report_records').select('report_status,report_content').eq('assessment_id', assessmentId).eq('report_version', 'quick-2.0').maybeSingle();
+  const { data: assessment } = await supabaseAdmin.from('quick_assessments').select('id,business_name,business_type,completed_at,payment_status,status,scoring_version').eq('id', assessmentId).in('scoring_version', ['quick-2.0', 'quick-2.1']).single();
+  if (!assessment) throw new Error('Үнэлгээ олдсонгүй.');
+  const version = assessment.scoring_version;
+  const { data: existing } = await supabaseAdmin.from('quick_report_records').select('report_status,report_content').eq('assessment_id', assessmentId).eq('report_version', version).maybeSingle();
   if (existing?.report_status === 'generated') return;
   const { data: claimed, error: claimError } = await supabaseAdmin.rpc('claim_quick_report', { _assessment_id: assessmentId });
   if (claimError || !claimed) throw new Error('Тайлан үүсгэх эрх бэлэн биш эсвэл үүсгэлт үргэлжилж байна.');
   try {
-    const [assessment, criteria, answers, result, categories] = await Promise.all([
-      supabaseAdmin.from('quick_assessments').select('id,business_name,business_type,completed_at,payment_status,status').eq('id', assessmentId).eq('scoring_version', 'quick-2.0').single(),
-      supabaseAdmin.from('quick_scoring_criteria').select('id,criterion_code,question_mn,category_id,display_order').eq('scoring_version', 'quick-2.0').order('display_order').limit(15),
+    const [criteria, answers, result, categories] = await Promise.all([
+      supabaseAdmin.from('quick_scoring_criteria').select('id,criterion_code,question_mn,scoring_guidance,category_id,display_order').eq('scoring_version', version).order('display_order').limit(15),
       supabaseAdmin.from('quick_assessment_answers').select('criterion_id,answer_score,answer_option').eq('assessment_id', assessmentId).order('criterion_id').limit(15),
       supabaseAdmin.from('quick_score_results').select('total_score,maturity_level,category_scores').eq('assessment_id', assessmentId).single(),
-      supabaseAdmin.from('quick_scoring_categories').select('category_code,name_mn,display_order').eq('scoring_version', 'quick-2.0').order('display_order').limit(6),
+      supabaseAdmin.from('quick_scoring_categories').select('category_code,name_mn,display_order').eq('scoring_version', version).order('display_order').limit(6),
     ]);
-    if (assessment.error || criteria.error || answers.error || result.error || categories.error || assessment.data.payment_status !== 'PAID' || assessment.data.status !== 'completed' || criteria.data.length !== 15 || answers.data.length !== 15) throw new Error('Paid assessment data is incomplete');
+    if (criteria.error || answers.error || result.error || categories.error || assessment.payment_status !== 'PAID' || assessment.status !== 'completed' || criteria.data.length !== 15 || answers.data.length !== 15) throw new Error('Paid assessment data is incomplete');
     const answerMap = new Map(answers.data.map((answer) => [answer.criterion_id, answer]));
     const evidence = criteria.data.map((question) => {
       const answer = answerMap.get(question.id);
       return {
         question_id: question.criterion_code,
         question: question.question_mn,
-        answer: question.criterion_code === 'Q01' ? quickV2BusinessLabel(answer?.answer_option ?? assessment.data.business_type) : quickV2AnswerLabels[answer?.answer_score ?? 0],
+        answer: question.criterion_code === 'Q01' ? quickV2BusinessLabel(answer?.answer_option ?? assessment.business_type) : quickV2AnswerOptions(question.scoring_guidance)[answer?.answer_score ?? 0]?.label ?? '',
         answer_score: question.criterion_code === 'Q01' ? null : answer?.answer_score,
       };
     });
@@ -272,7 +275,7 @@ export async function generateQuickReportForAssessment(assessmentId: string, ori
       const stream = await streamResponse({
         model: 'openai/gpt-6.1-sol',
         instructions: 'Чи Монголын хоол үйлдвэрлэл, үйлчилгээний бизнесийн шинжээч. Зөвхөн Монгол хэлээр, товч бөгөөд хэрэгжүүлэх боломжтой зөвлөмж бич. Бүтэн JSON 18,000 тэмдэгтээс бага байх; schema-гийн maxLength, яг тогтсон array уртыг заавал сахи. Өгөгдсөн оноог өөрчлөхгүй, шинэ оноо тооцохгүй. Орлого, ашиг, хүнсний өртөг, ажилтан, хэрэглэгчийн тоо, гэрчилгээ зэрэг өгөгдөөгүй баримтыг битгий зохио. Зөвлөмж бүр жинхэнэ хариултын нотолгоотой бай. Хамгийн сул 5 хариултыг тэргүүлэх 5 ажил болгож, priorities бүрд тухайн Q02–Q15 criterion_code-г бич. category_insights нь зургаан ангилал бүрийг нэг удаа, зөв category_code-оор агуулна. priorities.rank 1–5 дараалсан, action_plan.week 1–4 дараалсан байна. AI зөвлөмж ба нэмэлт шалгах мэдээллийг тодорхой ялга.',
-        input: JSON.stringify({ business_name: assessment.data.business_name, business_type: quickV2BusinessLabel(assessment.data.business_type), assessment_version: 'quick-2.0', overall_score: result.data.total_score, maturity_level: result.data.maturity_level, categories: categoryInput, answers: evidence }),
+        input: JSON.stringify({ business_name: assessment.business_name, business_type: quickV2BusinessLabel(assessment.business_type), assessment_version: version, overall_score: result.data.total_score, maturity_level: result.data.maturity_level, categories: categoryInput, answers: evidence }),
         text: { format: { type: 'json_schema', name: 'food_biz_quick_report', schema: jsonSchema, strict: true } },
         max_output_tokens: 12000,
       }, { runId: assessmentId, metadata: { assessment_id: assessmentId } });
@@ -284,23 +287,24 @@ export async function generateQuickReportForAssessment(assessmentId: string, ori
     }
     const pdf = await buildPdf({
       assessmentId,
-      businessName: assessment.data.business_name,
-      businessType: assessment.data.business_type,
-      completedAt: assessment.data.completed_at ?? new Date().toISOString(),
+      businessName: assessment.business_name,
+      businessType: assessment.business_type,
+      completedAt: assessment.completed_at ?? new Date().toISOString(),
       totalScore: result.data.total_score,
-      maturity: result.data.maturity_level,
+      maturity: quickV2MaturityLabels[result.data.maturity_level] ?? result.data.maturity_level,
+      methodology: `Quick Score ${version.replace('quick-', '')}`,
       categories: categoryInput,
       content,
       origin,
     });
-    const path = `${assessmentId}/quick-2.0.pdf`;
+    const path = `${assessmentId}/${version}.pdf`;
     const { error: uploadError } = await supabaseAdmin.storage.from('quick-reports').upload(path, pdf, { contentType: 'application/pdf', upsert: true });
     if (uploadError) throw new Error('PDF storage failed');
-    const { error: updateError } = await supabaseAdmin.from('quick_report_records').update({ report_status: 'generated', report_storage_path: path, report_content: content, generated_at: new Date().toISOString(), last_error: null }).eq('assessment_id', assessmentId).eq('report_version', 'quick-2.0').eq('report_status', 'generating');
+    const { error: updateError } = await supabaseAdmin.from('quick_report_records').update({ report_status: 'generated', report_storage_path: path, report_content: content, generated_at: new Date().toISOString(), last_error: null }).eq('assessment_id', assessmentId).eq('report_version', version).eq('report_status', 'generating');
     if (updateError) throw new Error('Report completion failed');
   } catch (error) {
     const message = error instanceof Error ? error.message.slice(0, 500) : 'Unknown report generation failure';
-    await supabaseAdmin.from('quick_report_records').update({ report_status: 'failed', last_error: message }).eq('assessment_id', assessmentId).eq('report_version', 'quick-2.0').eq('report_status', 'generating');
+    await supabaseAdmin.from('quick_report_records').update({ report_status: 'failed', last_error: message }).eq('assessment_id', assessmentId).eq('report_version', version).eq('report_status', 'generating');
     throw new Error('Тайлан үүсгэхэд алдаа гарлаа. Мэдээлэл хадгалагдсан тул дахин оролдох боломжтой.');
   }
 }

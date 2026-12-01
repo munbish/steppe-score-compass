@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const QUICK_V2_VERSION = 'quick-2.0';
+export const QUICK_V2_VERSION = 'quick-2.1';
 export const QUICK_V2_QUESTION_COUNT = 15;
 export const QUICK_V2_MAX_RAW_SCORE = 42;
 
@@ -25,7 +25,16 @@ export const quickV2MaturityLabels: Record<string, string> = {
   DEVELOPING: 'Хөгжиж байгаа',
   ESTABLISHED: 'Тогтсон системтэй',
   ADVANCED: 'Дэвшилтэт',
+  QUICK_BASE: 'Суурь түвшин',
+  QUICK_DEVELOPING: 'Хөгжүүлэх шаардлагатай',
+  QUICK_STABLE: 'Харьцангуй тогтвортой',
+  QUICK_SYSTEMATIC: 'Системтэй удирдлагын түвшин',
 };
+
+export function quickV2AnswerOptions(guidance: unknown): Array<{ score: number; label: string }> {
+  const source = guidance && typeof guidance === 'object' && !Array.isArray(guidance) ? guidance as Record<string, unknown> : {};
+  return [0, 1, 2, 3].map((score) => ({ score, label: typeof source[String(score)] === 'string' ? String(source[String(score)]) : quickV2AnswerLabels[score] ?? '' }));
+}
 
 const token = z.string().regex(/^[A-Za-z0-9_-]{40,128}$/);
 export const quickV2AccessSchema = z.strictObject({ id: z.string().uuid(), token });
@@ -58,6 +67,7 @@ const categoryScoreSchema = z.object({
 });
 export const quickV2PublicDetailSchema = z.object({
   id: z.string().uuid(),
+  scoring_version: z.string(),
   status: z.string(),
   current_question: z.number().int(),
   business_type: z.enum(quickV2BusinessCodes),

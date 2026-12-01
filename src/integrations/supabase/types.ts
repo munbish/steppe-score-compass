@@ -1286,6 +1286,7 @@ export type Database = {
         Args: { _key: string; _limit: number; _window_seconds: number }
         Returns: boolean
       }
+      quick_v2_maturity_level: { Args: { _score: number }; Returns: string }
       ratio_value: {
         Args: { a: number; b: number; m?: number }
         Returns: number

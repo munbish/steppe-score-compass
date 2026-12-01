@@ -11,10 +11,10 @@ export const Route = createFileRoute('/')({
   component: Home,
 });
 
-const dimensions = ['Санхүүгийн удирдлага', 'Хүнсний өртөг ба бараа материал', 'Үйл ажиллагаа ба хүнсний аюулгүй байдал', 'Хүний нөөц', 'Хэрэглэгч ба маркетинг', 'Удирдлага ба стратеги'];
+const dimensions = ['Санхүүгийн удирдлага', 'Хүнсний өртөг ба нөөц', 'Үйл ажиллагаа ба хүнсний аюулгүй байдал', 'Хүний нөөц', 'Хэрэглэгчийн үйлчилгээ ба маркетинг', 'Бизнесийн удирдлага ба стратеги'];
 function Home() {
   return <div className="quick-public">
-    <header className="quick-nav"><Link to="/" aria-label="FOOD BIZ SCORE нүүр"><Brand /></Link><nav><Link to="/sample-report">Жишээ тайлан</Link><Link to="/auth">Нэвтрэх</Link></nav></header>
+    <header className="quick-nav"><Link to="/" aria-label="FOOD BIZ SCORE нүүр"><Brand /></Link><nav><Link to="/sample-report">Жишээ тайлан</Link></nav></header>
     <main>
       <section className="quick-hero">
         <div className="quick-hero-copy"><span className="quick-kicker"><Sparkles size={15} />Бизнесийн түргэн үнэлгээ</span><h1>Танай хоолны бизнес<br /><em>хэр эрүүл</em> байна вэ?</h1><p className="quick-lead">15 асуултад хариулж, бизнесийнхээ санхүү, үйл ажиллагаа, хүнсний өртөг, үйлчилгээний өнөөгийн нөхцөл байдлыг үнэлээрэй.</p><p className="quick-secondary">Таны бизнесийн давуу тал, эрсдэл, сайжруулах боломжийг тодорхойлсон дэлгэрэнгүй тайланг имэйлээр аваарай.</p><div className="quick-hero-actions"><QuickStartButton /><Button asChild size="lg" variant="outline" className="quick-secondary-cta"><Link to="/sample-report">Жишээ тайлан үзэх<ArrowRight /></Link></Button></div><div className="quick-price"><strong>8,000₮</strong><span>Нэг удаагийн төлбөр · Дэлгэрэнгүй PDF тайлан</span></div></div>
@@ -25,6 +25,6 @@ function Home() {
       <section className="quick-trust"><span><ShieldCheck />Нотолгоонд суурилсан үнэлгээ</span><span><CheckCircle2 />Хоолны бизнесийн мэргэжлийн аргачлал</span><span><LockKeyhole />Нууцлал хамгаалсан мэдээлэл</span><span><Check />QPay аюулгүй төлбөр</span></section>
       <section className="quick-bottom-cta"><p className="quick-kicker">Таны дараагийн алхам</p><h2>Бизнесийнхээ одоогийн байдлыг<br />5 минутын дотор мэдээрэй.</h2><QuickStartButton /></section>
     </main>
-    <footer className="quick-footer"><Brand /><p>© 2026 FOOD BIZ SCORE MONGOLIA</p><Link to="/auth">Бүртгүүлэх / Нэвтрэх</Link></footer>
+    <footer className="quick-footer"><Brand /><p>© 2026 FOOD BIZ SCORE MONGOLIA</p><nav className="quick-legal-links"><Link to="/privacy">Нууцлалын бодлого</Link><Link to="/terms">Үйлчилгээний нөхцөл</Link><Link to="/auth">Бүртгүүлэх / Нэвтрэх</Link></nav></footer>
   </div>;
 }

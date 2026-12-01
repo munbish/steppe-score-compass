@@ -1,0 +1,4 @@
+ALTER TABLE public.quick_score_results DROP CONSTRAINT quick_score_results_maturity_level_check;
+ALTER TABLE public.quick_score_results ADD CONSTRAINT quick_score_results_maturity_level_check CHECK (maturity_level = ANY (ARRAY['STARTER'::text, 'BASIC'::text, 'DEVELOPING'::text, 'ESTABLISHED'::text, 'ADVANCED'::text, 'QUICK_BASE'::text, 'QUICK_DEVELOPING'::text, 'QUICK_STABLE'::text, 'QUICK_SYSTEMATIC'::text]));
+ALTER TABLE public.quick_score_results DROP CONSTRAINT quick_score_results_check;
+ALTER TABLE public.quick_score_results ADD CONSTRAINT quick_score_results_check CHECK (((calculation_version = 'quick-2.1'::text AND maturity_level = public.quick_v2_maturity_level(total_score)) OR (calculation_version IS DISTINCT FROM 'quick-2.1'::text AND maturity_level = public.quick_maturity_level(total_score))));
