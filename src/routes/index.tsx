@@ -25,6 +25,6 @@ function Home() {
       <section className="quick-trust"><span><ShieldCheck />Нотолгоонд суурилсан үнэлгээ</span><span><CheckCircle2 />Хоолны бизнесийн мэргэжлийн аргачлал</span><span><LockKeyhole />Нууцлал хамгаалсан мэдээлэл</span><span><Check />QPay аюулгүй төлбөр</span></section>
       <section className="quick-bottom-cta"><p className="quick-kicker">Таны дараагийн алхам</p><h2>Бизнесийнхээ одоогийн байдлыг<br />5 минутын дотор мэдээрэй.</h2><QuickStartButton /></section>
     </main>
-    <footer className="quick-footer"><Brand /><p>© 2026 FOOD BIZ SCORE MONGOLIA</p><nav className="quick-legal-links"><Link to="/privacy">Нууцлалын бодлого</Link><Link to="/terms">Үйлчилгээний нөхцөл</Link><Link to="/auth">Бүртгүүлэх / Нэвтрэх</Link></nav></footer>
+    <footer className="quick-footer"><Brand /><p>© 2026 FOOD BIZ SCORE MONGOLIA</p><nav className="quick-legal-links"><Link to="/privacy">Нууцлалын бодлого</Link><Link to="/terms">Үйлчилгээний нөхцөл</Link></nav></footer>
   </div>;
 }
