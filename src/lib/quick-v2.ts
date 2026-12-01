@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { verifyPhoneSchema } from './verify-mn';
 
 export const QUICK_V2_VERSION = 'quick-2.1';
 export const QUICK_V2_QUESTION_COUNT = 15;
@@ -51,7 +52,8 @@ export const quickV2ContactSchema = quickV2AccessSchema.extend({
   customer_name: z.string().trim().min(2).max(120),
   business_name: z.string().trim().min(2).max(160),
   customer_email: z.string().trim().email().max(254),
-  customer_phone: z.string().trim().max(40),
+  customer_phone: z.union([z.literal(''), verifyPhoneSchema]),
+  phone_verification_ticket: z.string().min(1).max(2000).optional(),
   privacy_accepted: z.literal(true),
   report_accepted: z.literal(true),
 });

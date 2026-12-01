@@ -6,6 +6,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { QUICK_V2_VERSION, quickV2AccessSchema, quickV2AnswerSchema, quickV2ContactSchema } from './quick-v2';
 import { approveQuickMockByAccess, createQuickInvoiceForAssessment, hashQuickToken, quickRateLimit, quickReportDownloadUrl, readQuickPublic, verifyQuickPaymentByAccess } from './quick-v2.server';
 import { generateQuickReportForAssessment } from './quick-report.server';
+import { requireVerifiedPhone } from './verify-mn.server';
 
 function fingerprint() {
   return getRequestHeader('cf-connecting-ip') ?? getRequestHeader('x-forwarded-for') ?? 'local';
@@ -65,6 +66,13 @@ export const saveQuickV2Answer = createServerFn({ method: 'POST' }).inputValidat
 
 export const completeQuickV2Assessment = createServerFn({ method: 'POST' }).inputValidator(quickV2ContactSchema).handler(async ({ data }) => {
   await quickRateLimit(fingerprint(), `complete:${data.id}`, 30);
+  // Verify assessment access before checking the phone or invoking a privileged write.
+  await readQuickPublic(data.id, data.token);
+  if (data.customer_phone) {
+    const secret = process.env['VERIFY_SESSION_SECRET'];
+    if (!secret || !data.phone_verification_ticket) throw new Error('Утасны дугаараа баталгаажуулна уу.');
+    await requireVerifiedPhone(secret, data.phone_verification_ticket, data.id, data.customer_phone);
+  }
   const tokenHash = await hashQuickToken(data.token);
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { error } = await supabaseAdmin.rpc('complete_quick_public_assessment', { _payload: {

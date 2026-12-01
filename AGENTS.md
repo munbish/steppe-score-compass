@@ -45,3 +45,5 @@ use the editor.
 - Sitemap is router-derived (src/lib/sitemap.ts + /sitemap.xml route); every route sets staticData.sitemap, with the signed-in area excluded as a subtree, so private pages never get advertised.
 
 - Authentication emails use the scaffolded managed handler and six React Email templates; keep verification and delivery in the SDK so account recovery remains reliable.
+- Verify.MN sessions use a server-only adapter with callback omitted; polling is sequential every three seconds to avoid registering temporary callbacks.
+- Phone verification tickets are HMAC-bound to the assessment, phone, provider session and expiry; completion rechecks Verify.MN rather than trusting browser verification state.
