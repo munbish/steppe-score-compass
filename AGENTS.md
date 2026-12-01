@@ -43,3 +43,5 @@ use the editor.
 - Express history and assessment/result routes stay separate from Professional, and draft navigation saves before changing categories; this avoids merged histories and lost in-page progress.
 - The root entry waits for session hydration, then sends visitors to /auth and signed-in users to /dashboard; this makes registration and sign-in the public homepage without flashing demo data.
 - Sitemap is router-derived (src/lib/sitemap.ts + /sitemap.xml route); every route sets staticData.sitemap, with the signed-in area excluded as a subtree, so private pages never get advertised.
+
+- Authentication emails use the scaffolded managed handler and six React Email templates; keep verification and delivery in the SDK so account recovery remains reliable.

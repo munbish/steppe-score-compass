@@ -18,7 +18,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 }
 
 // Configuration
-const SITE_NAME = "Food Biz Score"
+const SITE_NAME = "FOOD BIZ SCORE"
 const ROOT_DOMAIN = "foodbizscore.com"
 
 // Sample data for preview mode ONLY (not used in actual email sending).
