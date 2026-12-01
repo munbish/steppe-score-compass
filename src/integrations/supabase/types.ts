@@ -781,6 +781,70 @@ export type Database = {
           },
         ]
       }
+      quick_email_logs: {
+        Row: {
+          assessment_id: string
+          created_at: string
+          email_masked: string | null
+          failure_reason: string | null
+          id: string
+          idempotency_key: string
+          kind: string
+          order_id: string | null
+          provider_message_id: string | null
+          retry_count: number
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_id: string
+          created_at?: string
+          email_masked?: string | null
+          failure_reason?: string | null
+          id?: string
+          idempotency_key: string
+          kind: string
+          order_id?: string | null
+          provider_message_id?: string | null
+          retry_count?: number
+          sent_at?: string | null
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          assessment_id?: string
+          created_at?: string
+          email_masked?: string | null
+          failure_reason?: string | null
+          id?: string
+          idempotency_key?: string
+          kind?: string
+          order_id?: string | null
+          provider_message_id?: string | null
+          retry_count?: number
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_email_logs_assessment_id_fkey"
+            columns: ["assessment_id"]
+            isOneToOne: false
+            referencedRelation: "quick_assessments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quick_email_logs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quick_product_settings: {
         Row: {
           category_weights: NonNullable<Json>
@@ -1292,6 +1356,10 @@ export type Database = {
         Returns: number
       }
       record_quick_payment_verification: {
+        Args: { _payload: Json }
+        Returns: string
+      }
+      replace_quick_expired_invoice: {
         Args: { _payload: Json }
         Returns: string
       }
