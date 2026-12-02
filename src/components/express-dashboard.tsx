@@ -5,8 +5,16 @@ import {ArrowRight,ClipboardCheck,Layers,ChevronLeft,ChevronRight} from 'lucide-
 import {Button} from '@/components/ui/button';
 import {expressHistoryOptions} from '@/lib/express.queries';
 import {expressDate,expressDisplay,expressTypeLabel} from '@/lib/express';
+import {useWebMCP} from 'use-webmcp-tool';
+import {runWebMCPTool} from '@/lib/webmcp-telemetry';
 export function ExpressDashboard(){
  const [page,setPage]=useState(0);const {data}=useSuspenseQuery(expressHistoryOptions(page));
+ useWebMCP({
+  name:'read_express_history',description:'Read only the Express assessment history currently visible on this page.',
+  inputSchema:{type:'object',properties:{},additionalProperties:false},
+  annotations:{readOnlyHint:true,untrustedContentHint:true},
+  execute:()=>runWebMCPTool('read_express_history',()=>data.rows.length===0?'Express үнэлгээ хараахан алга.':data.rows.map(a=>`${a.id}: ${a.business_name} · ${a.status} · ${a.quick_score_results[0]?`${expressDisplay(a.quick_score_results[0].total_score)} / 100`:'Оноо гараагүй'}`).join('\n')),
+ });
  const statusLabels:Record<string,string>={draft:'Ноорог',in_progress:'Үргэлжилж байна',completed:'Дууссан',cancelled:'Цуцлагдсан'};
  return <section className="express-dashboard-section"><div className="express-products"><article className="express-product express-product-quick"><ClipboardCheck/><div><h2>FOOD BIZ SCORE QUICK 2.0</h2><p>15 асуулт · 6 ангилал · 3–5 минут</p></div><Button asChild><Link to="/">Шинэ үнэлгээ эхлүүлэх<ArrowRight/></Link></Button></article><article className="express-product"><Layers/><div><h2>FOOD BIZ SCORE PROFESSIONAL</h2><p>70 шалгуур · 7 ангилал · Санхүүгийн үзүүлэлтүүд</p></div><Button asChild variant="outline"><Link to="/assessments" search={{org:undefined,id:undefined}}>Professional эхлүүлэх<ArrowRight/></Link></Button></article></div>
   <div className="flex justify-between gap-3 items-center mt-6 mb-3"><h2 className="text-base font-semibold">Express үнэлгээний түүх</h2><span className="text-sm text-muted-foreground">{data.count} үнэлгээ</span></div>

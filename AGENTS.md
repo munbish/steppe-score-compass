@@ -52,3 +52,5 @@ use the editor.
 - eBarimt uses Idempotency-Key "ebarimt-<order id>" forever and stores only the ДДТД; lottery/qrData are returned to the customer once (first issue or a same-key replay) and never persisted or logged.
 - Quick Score answers may be saved before any phone check; the Verify.MN confirmation is shown the moment the fifteenth answer lands, and only a server-recorded verified phone (quick_assessments.verified_phone) lets the assessment be completed.
 - QPay invoice creation throws when VERIFY_API_KEY is missing instead of creating a mock invoice, so a misconfigured server can never hand out reports without real payment.
+- Agent integrations use SDK-generated /mcp routes, OAuth client-claim verification and a caller-scoped publishable database client; read-only tools preserve RLS and never expose anonymous resume credentials or payment/report secrets.
+- OAuth consent uses the browser auth SDK and canonical local return paths across password, signup and existing social login; browser history tools live in the owning screen with fail-open static telemetry.

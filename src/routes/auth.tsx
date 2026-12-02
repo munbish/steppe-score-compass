@@ -7,19 +7,20 @@ import {lovable} from '@/integrations/lovable/index';
 import {Button} from '@/components/ui/button';
 import {Brand} from '@/components/app-shell';
 import {pageHead} from '@/lib/meta';
-export const Route=createFileRoute('/auth')({staticData:{sitemap:true},head:()=>pageHead('Нэвтрэх','FOOD BIZ SCORE MONGOLIA платформд нэвтэрч бизнесийн үнэлгээгээ удирдана.'),component:Auth});
-function Auth(){const navigate=useNavigate();const [mode,setMode]=useState<'in'|'up'|'forgot'>('in');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [name,setName]=useState('');const [busy,setBusy]=useState(false);const [sent,setSent]=useState('');const [googleBusy,setGoogleBusy]=useState(false);const [googleError,setGoogleError]=useState('');
-async function submit(e:FormEvent){e.preventDefault();setBusy(true);try{if(mode==='forgot'){const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/reset-password`});if(error)throw error;setSent('Нууц үг сэргээх холбоосыг имэйлээр илгээлээ.')}else if(mode==='up'){const {error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{display_name:name}}});if(error)throw error;setSent('Бүртгэлээ баталгаажуулах холбоосыг имэйлээр илгээлээ.')}else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await navigate({to:'/dashboard'})}}catch(err){toast.error(err instanceof Error?err.message:'Алдаа гарлаа')}finally{setBusy(false)}}
+import {oauthReturnPath} from '@/lib/oauth-return-path';
+export const Route=createFileRoute('/auth')({staticData:{sitemap:true},validateSearch:(s:Record<string,unknown>):{next?:string}=>s['next']===undefined?{}:{next:oauthReturnPath(s['next'])},head:()=>pageHead('Нэвтрэх','FOOD BIZ SCORE MONGOLIA платформд нэвтэрч бизнесийн үнэлгээгээ удирдана.'),component:Auth});
+function Auth(){const navigate=useNavigate();const {next='/'}=Route.useSearch();const destination=next==='/'?'/dashboard':next;const [mode,setMode]=useState<'in'|'up'|'forgot'>('in');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [name,setName]=useState('');const [busy,setBusy]=useState(false);const [sent,setSent]=useState('');const [googleBusy,setGoogleBusy]=useState(false);const [googleError,setGoogleError]=useState('');
+async function submit(e:FormEvent){e.preventDefault();setBusy(true);try{if(mode==='forgot'){const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/reset-password`});if(error)throw error;setSent('Нууц үг сэргээх холбоосыг имэйлээр илгээлээ.')}else if(mode==='up'){const {error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:new URL(next,window.location.origin).href,data:{display_name:name}}});if(error)throw error;setSent('Бүртгэлээ баталгаажуулах холбоосыг имэйлээр илгээлээ.')}else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;if(next==='/')await navigate({to:'/dashboard'});else window.location.assign(destination)}}catch(err){toast.error(err instanceof Error?err.message:'Алдаа гарлаа')}finally{setBusy(false)}}
 async function provider(p:'google'){
 if(googleBusy||busy)return;
 setGoogleBusy(true);setGoogleError('');
 try{
-const r=await lovable.auth.signInWithOAuth(p,{redirect_uri:window.location.origin});
+const r=await lovable.auth.signInWithOAuth(p,{redirect_uri:new URL(next,window.location.origin).href});
 if(r.error){setGoogleError('Google-ээр нэвтэрч чадсангүй. Нэвтрэх цонх хаагдсан эсвэл хүсэлт амжилтгүй болсон байж болно. Дахин оролдохдоо Google бүртгэлээ сонгож, нэвтрэхийг зөвшөөрнө үү.');return}
 if(r.redirected)return;
 const {data,error}=await supabase.auth.getUser();
 if(error||!data.user){setGoogleError('Google нэвтрэлтийг баталгаажуулж чадсангүй. Дахин оролдоно уу. Та мөн имэйл, нууц үгээрээ нэвтэрч болно.');return}
-await navigate({to:'/dashboard'});
+if(next==='/')await navigate({to:'/dashboard'});else window.location.assign(destination);
 }catch{setGoogleError('Google-ээр нэвтрэх үед холболтын алдаа гарлаа. Интернэт холболтоо шалгаад дахин оролдоно уу. Асуудал үргэлжилбэл имэйл, нууц үгээрээ нэвтэрч болно.')}
 finally{setGoogleBusy(false)}
 }
