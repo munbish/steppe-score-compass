@@ -1,5 +1,6 @@
 # FOOD BIZ SCORE MVP
-- [ ] Agent integrations: protected OAuth consent and caller-scoped read tools; browser-local history tools; verify catalog and sign-in return without publishing
+- [x] Agent integrations: protected OAuth consent, three caller-scoped read tools and browser-local history tool; catalog, 25 tests, anonymous 401, signed-in screen and local return checked without publishing
+- [ ] Agent integrations: complete real approve/deny and external-client round trip after owner-approved republish (provider rejects localhost origin; hosted revision has no new consent/MCP routes yet)
 - [x] Verify.MN: server-side session adapter and verification-rule tests
 - [ ] Verify.MN: connect VERIFY_API_KEY and verify a real phone (secret form was cancelled; existing assessment-start rate limit also blocks browser flow)
 - [x] Verify.MN: show phone confirmation immediately after the fifteenth answer (auto-advance, back link to question 15); completion still requires a server-verified phone
