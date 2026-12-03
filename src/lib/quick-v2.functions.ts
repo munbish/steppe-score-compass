@@ -6,6 +6,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { QUICK_V2_VERSION, quickV2AccessSchema, quickV2AnswerSchema, quickV2ContactSchema } from './quick-v2';
 import { approveQuickMockByAccess, createQuickInvoiceForAssessment, hashQuickToken, quickRateLimit, quickReportDownloadUrl, readQuickPublic, verifyQuickPaymentByAccess } from './quick-v2.server';
 import { generateQuickReportForAssessment } from './quick-report.server';
+import { saveQuickContactToCrm } from './quick-crm.server';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
 function fingerprint() {
@@ -67,7 +68,6 @@ export const completeQuickV2Assessment = createServerFn({ method: 'POST' }).inpu
     if (!before.verified_phone) throw new Error('Утасны дугаараа баталгаажуулна уу.');
     if (data.customer_phone && data.customer_phone !== before.verified_phone) throw new Error('Баталгаажсан утасны дугаарыг ашиглана уу.');
   }
-  if (data.ebarimt_customer_reg_no && data.ebarimt_consumer_no) throw new Error('Байгууллагын регистр эсвэл иргэний eBarimt кодын аль нэгийг оруулна уу.');
   data.customer_phone = before.verified_phone ?? data.customer_phone;
   const tokenHash = await hashQuickToken(data.token);
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
@@ -82,12 +82,7 @@ export const completeQuickV2Assessment = createServerFn({ method: 'POST' }).inpu
     report_accepted: data.report_accepted,
   } });
   if (error) { console.error('[quick-complete]', error.message); throw new Error('Мэдээллээ бүрэн оруулж, бүх 15 асуултад хариулсан эсэхээ шалгана уу.'); }
-  // Buyer tax codes may change only before payment.
-  await supabaseAdmin.from('orders').update({
-    phone: data.customer_phone || null,
-    ebarimt_customer_reg_no: data.ebarimt_customer_reg_no || null,
-    ebarimt_consumer_no: data.ebarimt_consumer_no || null,
-  }).eq('quick_assessment_id', data.id).eq('status', 'PENDING').is('ebarimt_ddtd', null);
+  await saveQuickContactToCrm(data.id);
   const origin = new URL(getRequest().url).origin;
   return createQuickInvoiceForAssessment(data.id, data.token, origin, qpayConfig());
 });
@@ -100,8 +95,8 @@ export const createQuickV2Invoice = createServerFn({ method: 'POST' }).inputVali
 export const verifyQuickV2Payment = createServerFn({ method: 'POST' }).inputValidator(quickV2AccessSchema).handler(async ({ data }) => {
   await quickRateLimit(fingerprint(), `verify:${data.id}`, 600);
   const detail = await verifyQuickPaymentByAccess(data.id, data.token, qpayConfig());
-  if (detail.payment_status === 'PAID' && detail.report?.status !== 'generated') await generateQuickReportForAssessment(data.id, new URL(getRequest().url).origin);
-  return readQuickPublic(data.id, data.token);
+  // Return provider-verified payment immediately; PDF preparation is a separate request.
+  return detail;
 });
 
 export const approveQuickV2MockPayment = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(quickV2AccessSchema).handler(async ({ data, context }) => {
@@ -124,12 +119,3 @@ export const generateQuickV2Report = createServerFn({ method: 'POST' }).inputVal
 export const downloadQuickV2Report = createServerFn({ method: 'POST' }).inputValidator(quickV2AccessSchema).handler(async ({ data }) => ({ url: await quickReportDownloadUrl(data.id, data.token) }));
 
 export const quickV2OrderCallbackSchema = z.object({ invoice_id: z.string().min(1).max(200) });
-
-export const issueQuickV2Receipt = createServerFn({ method: 'POST' }).inputValidator(quickV2AccessSchema).handler(async ({ data }) => {
-  await quickRateLimit(fingerprint(), `ebarimt:${data.id}`, 120);
-  const detail = await readQuickPublic(data.id, data.token);
-  if (detail.payment_status !== 'PAID' || !detail.payment?.order_id) return { receipt: null, detail };
-  const { issueEbarimtForOrder } = await import('./ebarimt.server');
-  const receipt = await issueEbarimtForOrder(detail.payment.order_id, { deliver: true });
-  return { receipt, detail: await readQuickPublic(data.id, data.token) };
-});

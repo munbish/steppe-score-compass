@@ -54,8 +54,6 @@ export const quickV2ContactSchema = quickV2AccessSchema.extend({
   customer_email: z.string().trim().email().max(254),
   customer_phone: z.union([z.literal(''), verifyPhoneSchema]),
   phone_verification_ticket: z.string().min(1).max(2000).optional(),
-  ebarimt_customer_reg_no: z.union([z.literal(''), z.string().trim().regex(/^[0-9]{7}$/, 'Байгууллагын регистр 7 оронтой байна.')]).optional(),
-  ebarimt_consumer_no: z.union([z.literal(''), z.string().trim().regex(/^[0-9]{8}$/, 'Иргэний eBarimt код 8 оронтой байна.')]).optional(),
   privacy_accepted: z.literal(true),
   report_accepted: z.literal(true),
 });
@@ -117,7 +115,7 @@ export type QuickV2Stage = 'phone' | 'quiz' | 'contact' | 'payment' | 'result';
 
 /** Where the customer continues after an assessment read. The phone check comes right after the fifteenth answer. */
 export function quickV2StageFor(value: Pick<QuickV2PublicDetail, 'status' | 'payment_status' | 'answers' | 'verified_phone' | 'report'>, reportOnly = false): QuickV2Stage {
-  if (value.payment_status === 'PAID' && value.report?.status === 'generated') return 'result';
+  if (value.payment_status === 'PAID') return 'result';
   if (value.status === 'completed' || reportOnly) return 'payment';
   if (value.answers.length >= QUICK_V2_QUESTION_COUNT) return value.verified_phone ? 'contact' : 'phone';
   return 'quiz';

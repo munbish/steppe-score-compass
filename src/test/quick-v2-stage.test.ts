@@ -39,4 +39,13 @@ describe('Quick Score stage order', () => {
     expect(quickV2StageFor(detail({ status: 'completed', verified_phone: '99112233' }), true)).toBe('payment');
     expect(quickV2StageFor(detail({ status: 'completed', payment_status: 'PAID', verified_phone: '99112233', report: { status: 'generated', generated_at: null, attempts: 1 } }), true)).toBe('result');
   });
+  it('shows paid results immediately while the PDF is pending, generating or failed', () => {
+    for (const status of ['pending', 'generating', 'failed']) {
+      expect(quickV2StageFor(detail({ status: 'completed', payment_status: 'PAID', report: { status, generated_at: null, attempts: 1 } }))).toBe('result');
+    }
+    expect(quickV2StageFor(detail({ status: 'completed', payment_status: 'PAID', report: null }), true)).toBe('result');
+  });
+  it('does not unlock unpaid results even if a PDF status says generated', () => {
+    expect(quickV2StageFor(detail({ status: 'completed', payment_status: 'PENDING', report: { status: 'generated', generated_at: null, attempts: 1 } }))).toBe('payment');
+  });
 });

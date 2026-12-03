@@ -48,8 +48,10 @@ use the editor.
 - Verify.MN sessions use a server-only adapter with callback omitted; polling is sequential every three seconds to avoid registering temporary callbacks.
 - Phone verification tickets are HMAC-bound to the assessment, phone, provider session and expiry; completion rechecks Verify.MN rather than trusting browser verification state.
 - QPay runs through Verify.MN (api.verify.mn) using VERIFY_API_KEY with the order id as Idempotency-Key; the unsigned GET callback is only a hint and every payment is re-checked with the provider and recorded via the idempotent RPC, so duplicate or late signals never double-count.
-- Verify.MN eBarimt and phone checks run in TanStack server code (process.env VERIFY_API_KEY), not new Edge Functions; the platform forbids new Edge Functions and the key stays server-only either way.
-- eBarimt uses Idempotency-Key "ebarimt-<order id>" forever and stores only the ДДТД; lottery/qrData are returned to the customer once (first issue or a same-key replay) and never persisted or logged.
+- Verify.MN phone checks run in TanStack server code (process.env VERIFY_API_KEY), not new Edge Functions; the key stays server-only.
+- Quick Score no longer invokes eBarimt; historical receipt fields remain intact so earlier records are preserved.
+- Paid Quick Score results render before PDF generation, which runs independently with private paid-only downloads; provider checks never wait for AI or receipt services.
+- Consented completed Quick Score contacts insert into existing CRM leads using the assessment UUID with duplicate-ignore semantics; retries preserve staff edits and directory reads remain role-checked and RLS-scoped.
 - Quick Score answers may be saved before any phone check; the Verify.MN confirmation is shown the moment the fifteenth answer lands, and only a server-recorded verified phone (quick_assessments.verified_phone) lets the assessment be completed.
 - QPay invoice creation throws when VERIFY_API_KEY is missing instead of creating a mock invoice, so a misconfigured server can never hand out reports without real payment.
 - Agent integrations use SDK-generated /mcp routes, OAuth client-claim verification and a caller-scoped publishable database client; read-only tools preserve RLS and never expose anonymous resume credentials or payment/report secrets.

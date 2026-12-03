@@ -1,4 +1,6 @@
 # FOOD BIZ SCORE MVP
+- [x] Current request: remove eBarimt issuance and fields; show paid results immediately with automatic private PDF preparation/download; save consented contacts in CRM (4 existing contacts imported; role-checked UI and stored PDF download verified; 40 focused tests passed)
+- [ ] Current request: verify a new real QPay payment through customer PDF download (requires an actual customer payment; no payment fabricated)
 - [x] Agent integrations: protected OAuth consent, three caller-scoped read tools and browser-local history tool; catalog, 25 tests, anonymous 401, signed-in screen and local return checked without publishing
 - [ ] Agent integrations: complete real approve/deny and external-client round trip after owner-approved republish (provider rejects localhost origin; hosted revision has no new consent/MCP routes yet)
 - [x] Verify.MN: server-side session adapter and verification-rule tests
