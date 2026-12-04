@@ -15,6 +15,16 @@ describe('Quick Score CRM contacts', () => {
     await saveQuickContactToCrm(assessment.id);
     expect(mocks.upsert).toHaveBeenCalledWith(expect.objectContaining({ id: assessment.id, contact_email: 'customer@example.com', contact_phone: '99112233', company_name: 'Тест кафе' }), { onConflict: 'id', ignoreDuplicates: true });
   });
+  it('stores a consented contact that gave only an email', async () => {
+    mocks.read.mockResolvedValue({ data: { ...assessment, customer_phone: null, verified_phone: null }, error: null });
+    await saveQuickContactToCrm(assessment.id);
+    expect(mocks.upsert).toHaveBeenCalledWith(expect.objectContaining({ contact_email: 'customer@example.com', contact_phone: null }), expect.anything());
+  });
+  it('stores a consented contact that gave only a phone', async () => {
+    mocks.read.mockResolvedValue({ data: { ...assessment, customer_email: null }, error: null });
+    await saveQuickContactToCrm(assessment.id);
+    expect(mocks.upsert).toHaveBeenCalledWith(expect.objectContaining({ contact_email: null, contact_phone: '99112233' }), expect.anything());
+  });
   it('does not store a contact without privacy consent', async () => {
     mocks.read.mockResolvedValue({ data: { ...assessment, privacy_consent_at: null }, error: null });
     await saveQuickContactToCrm(assessment.id);
