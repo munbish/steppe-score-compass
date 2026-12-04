@@ -56,3 +56,5 @@ use the editor.
 - QPay invoice creation throws when VERIFY_API_KEY is missing instead of creating a mock invoice, so a misconfigured server can never hand out reports without real payment.
 - Agent integrations use SDK-generated /mcp routes, OAuth client-claim verification and a caller-scoped publishable database client; read-only tools preserve RLS and never expose anonymous resume credentials or payment/report secrets.
 - OAuth consent uses the browser auth SDK and canonical local return paths across password, signup and existing social login; browser history tools live in the owning screen with fail-open static telemetry.
+- Quick Score report Top improvements are selected in code (src/lib/quick-recommendations.ts): related questions merge into one business-problem theme, ranked by answer severity then risk group, only below-top answers count; the AI writes wording for given IDs only. This prevents duplicate or invented findings.
+- Quick Score PDF uses a flowing writer with measured, unsplittable cards and computed page numbers; never fixed card heights or hardcoded page totals, so long Mongolian text cannot overlap.
