@@ -1,5 +1,5 @@
 # FOOD BIZ SCORE MVP
-- [ ] Current request: finish Google Search Console verification and sitemap submission for the published site using northstarmgl@gmail.com; exact-account authorization remains to be confirmed, and publishing was requested for the verification tag.
+- [x] Google Search Console: verified foodbizscore.com under northstarmgl@gmail.com, confirmed siteOwner access, submitted the live five-URL sitemap and confirmed zero reported errors/warnings; verification tag is published.
 - [x] Central CRM master brief: read-only 28-table audit, relationship mapping, consent/payment/report reconciliation and incremental migration proposal delivered.
 - [ ] Central CRM implementation: owner chose audit-only; do not implement until new approval, authorized central administrator, Drive/Sheets authorization and reviewed historical sources are supplied; no CRM schema or records changed.
 - [x] Create an hourly missing paid Quick Score report workflow with payment eligibility, single-flight protection, and safe AI failure pauses; not published or run.
