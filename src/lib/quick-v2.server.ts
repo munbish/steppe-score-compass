@@ -86,7 +86,7 @@ export async function quickReportDownloadUrl(id: string, token: string) {
   const client = await admin();
   const { data: report, error } = await client.from('quick_report_records').select('report_storage_path').eq('assessment_id', id).eq('report_version', detail.scoring_version).eq('report_status', 'generated').single();
   if (error || !report?.report_storage_path) throw new Error('Тайлан олдсонгүй.');
-  const { data, error: signError } = await client.storage.from('quick-reports').createSignedUrl(report.report_storage_path, 3600, { download: `food-biz-score-${id}.pdf` });
+  const { data, error: signError } = await client.storage.from('quick-reports').createSignedUrl(report.report_storage_path, 60, { download: `food-biz-score-${id}.pdf` });
   if (signError || !data?.signedUrl) throw new Error('Тайлангийн татах холбоос үүсгэсэнгүй.');
   return data.signedUrl;
 }

@@ -1,5 +1,4 @@
 import { createServerFn } from '@tanstack/react-start';
-import { getRequest } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
@@ -72,7 +71,7 @@ export const retryQuickV2AdminReport = createServerFn({ method: 'POST' }).middle
   if (error || assessment.status !== 'completed' || assessment.payment_status !== 'PAID') throw new Error('Зөвхөн төлбөр баталгаажсан үнэлгээний тайланг дахин үүсгэнэ.');
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   await supabaseAdmin.from('quick_report_records').update({ report_status: 'failed', last_error: null }).eq('assessment_id', data.id).in('report_version', quickScoreVersions).in('report_status', ['failed', 'generating', 'generated']);
-  await generateQuickReportForAssessment(data.id, new URL(getRequest().url).origin);
+  await generateQuickReportForAssessment(data.id, 'https://foodbizscore.com');
   return { ok: true };
 });
 
@@ -81,7 +80,7 @@ export const downloadQuickV2AdminReport = createServerFn({ method: 'POST' }).mid
   const { data: report, error } = await context.supabase.from('quick_report_records').select('report_storage_path,report_status').eq('assessment_id', data.id).in('report_version', quickScoreVersions).single();
   if (error || report.report_status !== 'generated' || !report.report_storage_path) throw new Error('Бэлэн тайлан олдсонгүй.');
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const { data: signed, error: signError } = await supabaseAdmin.storage.from('quick-reports').createSignedUrl(report.report_storage_path, 3600, { download: `food-biz-score-${data.id}.pdf` });
+  const { data: signed, error: signError } = await supabaseAdmin.storage.from('quick-reports').createSignedUrl(report.report_storage_path, 60, { download: `food-biz-score-${data.id}.pdf` });
   if (signError || !signed?.signedUrl) throw new Error('Тайлангийн холбоос үүсгэсэнгүй.');
   return { url: signed.signedUrl };
 });

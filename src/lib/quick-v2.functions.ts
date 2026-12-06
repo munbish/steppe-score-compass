@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { getRequest, getRequestHeader } from '@tanstack/react-start/server';
+import { getRequestHeader } from '@tanstack/react-start/server';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import type { Database } from '@/integrations/supabase/types';
@@ -15,6 +15,9 @@ function fingerprint() {
 function qpayConfig() {
   return { apiKey: process.env['VERIFY_API_KEY'] };
 }
+
+// Server-chosen public origin: provider callbacks and asset fetches never follow the request host.
+const PUBLIC_SITE_ORIGIN = 'https://foodbizscore.com';
 
 export const getQuickV2Definitions = createServerFn({ method: 'GET' }).handler(async () => {
   const key = process.env['SUPABASE_PUBLISHABLE_KEY']!;
@@ -83,13 +86,12 @@ export const completeQuickV2Assessment = createServerFn({ method: 'POST' }).inpu
   } });
   if (error) { console.error('[quick-complete]', error.message); throw new Error('Мэдээллээ бүрэн оруулж, бүх 15 асуултад хариулсан эсэхээ шалгана уу.'); }
   await saveQuickContactToCrm(data.id);
-  const origin = new URL(getRequest().url).origin;
-  return createQuickInvoiceForAssessment(data.id, data.token, origin, qpayConfig());
+  return createQuickInvoiceForAssessment(data.id, data.token, PUBLIC_SITE_ORIGIN, qpayConfig());
 });
 
 export const createQuickV2Invoice = createServerFn({ method: 'POST' }).inputValidator(quickV2AccessSchema).handler(async ({ data }) => {
   await quickRateLimit(fingerprint(), `invoice:${data.id}`, 30);
-  return createQuickInvoiceForAssessment(data.id, data.token, new URL(getRequest().url).origin, qpayConfig());
+  return createQuickInvoiceForAssessment(data.id, data.token, PUBLIC_SITE_ORIGIN, qpayConfig());
 });
 
 export const verifyQuickV2Payment = createServerFn({ method: 'POST' }).inputValidator(quickV2AccessSchema).handler(async ({ data }) => {
@@ -105,14 +107,15 @@ export const approveQuickV2MockPayment = createServerFn({ method: 'POST' }).midd
   await quickRateLimit(fingerprint(), `mock:${data.id}`, 20);
   await approveQuickMockByAccess(data.id, data.token);
   const detail = await verifyQuickPaymentByAccess(data.id, data.token, qpayConfig());
-  if (detail.payment_status === 'PAID') await generateQuickReportForAssessment(data.id, new URL(getRequest().url).origin);
+  if (detail.payment_status === 'PAID') await generateQuickReportForAssessment(data.id, PUBLIC_SITE_ORIGIN);
   return readQuickPublic(data.id, data.token);
 });
 
 export const generateQuickV2Report = createServerFn({ method: 'POST' }).inputValidator(quickV2AccessSchema).handler(async ({ data }) => {
   const detail = await readQuickPublic(data.id, data.token);
   if (detail.payment_status !== 'PAID') throw new Error('Тайлан үүсгэхийн өмнө төлбөр баталгаажна.');
-  await generateQuickReportForAssessment(data.id, new URL(getRequest().url).origin);
+  await quickRateLimit(fingerprint(), `report:${data.id}`, 10);
+  await generateQuickReportForAssessment(data.id, PUBLIC_SITE_ORIGIN);
   return readQuickPublic(data.id, data.token);
 });
 
