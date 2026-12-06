@@ -91,6 +91,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Монголын хүнсний үйлчилгээний бизнесийн үнэлгээ." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:site_name", content: "FOOD BIZ SCORE MONGOLIA" },
+      { property: "og:locale", content: "mn_MN" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify([
+          { "@context": "https://schema.org", "@type": "Organization", name: "North Star Magic LLC", brand: { "@type": "Brand", name: "FOOD BIZ SCORE MONGOLIA" }, url: "https://foodbizscore.com/" },
+          { "@context": "https://schema.org", "@type": "WebSite", name: "FOOD BIZ SCORE MONGOLIA", alternateName: "FOOD BIZ SCORE", url: "https://foodbizscore.com/", inLanguage: "mn" },
+        ]),
+      },
     ],
     links: [
       {

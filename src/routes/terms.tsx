@@ -5,7 +5,7 @@ import { pageHead } from '@/lib/meta';
 
 export const Route = createFileRoute('/terms')({
   staticData: { sitemap: true },
-  head: () => pageHead('Үйлчилгээний нөхцөл', 'FOOD BIZ SCORE Quick Score үнэлгээний төлбөр, тайлан, хариуцлага болон ашиглах журам.'),
+  head: () => pageHead('Үйлчилгээний нөхцөл', 'FOOD BIZ SCORE платформын үйлчилгээ, хэрэглэгчийн эрх, үүрэг, Quick Score-ийн төлбөр болон ашиглалтын нөхцөлтэй танилцана уу.', { path: '/terms' }),
   component: Terms,
 });
 

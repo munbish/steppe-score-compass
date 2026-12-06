@@ -5,7 +5,7 @@ import { pageHead } from '@/lib/meta';
 
 export const Route = createFileRoute('/privacy')({
   staticData: { sitemap: true },
-  head: () => pageHead('Нууцлалын бодлого', 'FOOD BIZ SCORE Quick Score үнэлгээнд цуглуулдаг мэдээлэл, хадгалалт, хамгаалалт болон холбоо барих журмыг танилцуулна.'),
+  head: () => pageHead('Нууцлалын бодлого', 'FOOD BIZ SCORE платформ хэрэглэгчийн хувийн болон бизнесийн мэдээллийг хэрхэн цуглуулж, ашиглаж, хамгаалдаг талаарх нууцлалын бодлого.', { path: '/privacy' }),
   component: Privacy,
 });
 

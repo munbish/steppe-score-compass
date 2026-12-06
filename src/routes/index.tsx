@@ -7,7 +7,7 @@ import { pageHead } from '@/lib/meta';
 
 export const Route = createFileRoute('/')({
   staticData: { sitemap: true },
-  head: () => pageHead('Танай хоолны бизнес хэр эрүүл байна вэ?', '15 асуултаар хоолны бизнесийнхээ санхүү, үйл ажиллагаа, хүнсний өртөг, үйлчилгээг үнэлж, дэлгэрэнгүй тайлан аваарай.'),
+  head: () => pageHead('FOOD BIZ SCORE | Ресторан, хоол үйлдвэрлэлийн бизнесийн үнэлгээ', 'Ресторан, кафе, хоол үйлдвэрлэлийн бизнесийнхээ санхүү, үйл ажиллагаа, хүнсний өртөг, үйлчилгээг 15 асуултаар үнэлж, сайжруулах боломжоо тодорхойлоорой.', { path: '/', exactTitle: true, jsonLd: [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'FOOD BIZ SCORE Quick Score', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'mn', url: 'https://foodbizscore.com/', description: 'Ресторан, хоол үйлдвэрлэлийн бизнесийн 15 асуулттай түргэн үнэлгээ ба дэлгэрэнгүй PDF тайлан.', offers: { '@type': 'Offer', price: '8000', priceCurrency: 'MNT' } }] }),
   component: Home,
 });
 
