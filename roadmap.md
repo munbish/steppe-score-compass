@@ -1,4 +1,6 @@
 # FOOD BIZ SCORE MVP
+- [ ] Current report-delivery task: audit stuck PDF generation, repair paid-only durable processing, preserve original recipient, integrate managed email/status/resend and admin visibility; test in preview and report limitations without publishing or changing customer/CRM records.
+- [ ] Approved: private backup followed by additive verification and report-delivery fields only; controlled email test waits for confirmation of the supplied address typo.
 - [x] Google Search Console: verified foodbizscore.com under northstarmgl@gmail.com, confirmed siteOwner access, submitted the live five-URL sitemap and confirmed zero reported errors/warnings; verification tag is published.
 - [x] Central CRM master brief: read-only 28-table audit, relationship mapping, consent/payment/report reconciliation and incremental migration proposal delivered.
 - [ ] Central CRM implementation: owner chose audit-only; do not implement until new approval, authorized central administrator, Drive/Sheets authorization and reviewed historical sources are supplied; no CRM schema or records changed.

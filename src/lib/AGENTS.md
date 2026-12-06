@@ -1,0 +1,2 @@
+# Report delivery
+- See `report-delivery-architecture.md`: payment events own durable generation, original verified recipients own delivery, and stable send identities prevent duplicates; keep browser status reads free of side effects.

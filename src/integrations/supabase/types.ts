@@ -722,6 +722,9 @@ export type Database = {
           phone_verified_at: string | null
           privacy_consent_at: string | null
           report_consent_at: string | null
+          report_email_token_expires_at: string | null
+          report_email_token_hash: string | null
+          report_email_verified_at: string | null
           resume_expires_at: string | null
           resume_token_hash: string | null
           scoring_config: NonNullable<Json>
@@ -753,6 +756,9 @@ export type Database = {
           phone_verified_at?: string | null
           privacy_consent_at?: string | null
           report_consent_at?: string | null
+          report_email_token_expires_at?: string | null
+          report_email_token_hash?: string | null
+          report_email_verified_at?: string | null
           resume_expires_at?: string | null
           resume_token_hash?: string | null
           scoring_config?: NonNullable<Json>
@@ -783,6 +789,9 @@ export type Database = {
           phone_verified_at?: string | null
           privacy_consent_at?: string | null
           report_consent_at?: string | null
+          report_email_token_expires_at?: string | null
+          report_email_token_hash?: string | null
+          report_email_verified_at?: string | null
           resume_expires_at?: string | null
           resume_token_hash?: string | null
           scoring_config?: NonNullable<Json>
@@ -937,6 +946,14 @@ export type Database = {
         Row: {
           assessment_id: string
           created_at: string
+          email_attempts: number
+          email_last_error: string | null
+          email_lease_expires_at: string | null
+          email_provider_message_id: string | null
+          email_resend_count: number
+          email_resend_window_at: string | null
+          email_sent_at: string | null
+          email_status: string
           generated_at: string | null
           generation_attempts: number
           id: string
@@ -952,6 +969,14 @@ export type Database = {
         Insert: {
           assessment_id: string
           created_at?: string
+          email_attempts?: number
+          email_last_error?: string | null
+          email_lease_expires_at?: string | null
+          email_provider_message_id?: string | null
+          email_resend_count?: number
+          email_resend_window_at?: string | null
+          email_sent_at?: string | null
+          email_status?: string
           generated_at?: string | null
           generation_attempts?: number
           id?: string
@@ -966,6 +991,14 @@ export type Database = {
         Update: {
           assessment_id?: string
           created_at?: string
+          email_attempts?: number
+          email_last_error?: string | null
+          email_lease_expires_at?: string | null
+          email_provider_message_id?: string | null
+          email_resend_count?: number
+          email_resend_window_at?: string | null
+          email_sent_at?: string | null
+          email_status?: string
           generated_at?: string | null
           generation_attempts?: number
           id?: string
@@ -1373,6 +1406,10 @@ export type Database = {
         Returns: boolean
       }
       claim_quick_report: { Args: { _assessment_id: string }; Returns: boolean }
+      claim_quick_report_email: {
+        Args: { _assessment_id: string; _resend?: boolean }
+        Returns: Json
+      }
       complete_quick_public_assessment: {
         Args: { _payload: Json }
         Returns: string

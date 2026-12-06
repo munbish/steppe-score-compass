@@ -8,6 +8,8 @@ import { approveQuickMockByAccess, createQuickInvoiceForAssessment, hashQuickTok
 import { generateQuickReportForAssessment } from './quick-report.server';
 import { saveQuickContactToCrm } from './quick-crm.server';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { startQuickReportJob } from './quick-report-job.server';
+import { requestOriginalEmailVerification } from './quick-email.server';
 
 function fingerprint() {
   return getRequestHeader('cf-connecting-ip') ?? getRequestHeader('x-forwarded-for') ?? 'local';
@@ -46,6 +48,15 @@ export const createQuickV2Assessment = createServerFn({ method: 'POST' }).handle
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { data, error } = await supabaseAdmin.rpc('create_quick_public_assessment', { _token_hash: tokenHash });
   if (error || !data) throw new Error('Үнэлгээ эхлүүлэхэд алдаа гарлаа. Дахин оролдоно уу.');
+  const bearer = getRequestHeader('authorization')?.replace(/^Bearer /i, '');
+  if (bearer) {
+    const { data: auth } = await supabaseAdmin.auth.getUser(bearer);
+    if (auth.user?.email && auth.user.email_confirmed_at) {
+      const { error: linkError } = await supabaseAdmin.from('quick_assessments').update({ user_id: auth.user.id, customer_email: auth.user.email,
+        report_email_verified_at: new Date().toISOString() }).eq('id', data);
+      if (linkError) throw new Error('Бүртгэлийн имэйл хаягийг үнэлгээнд холбож чадсангүй.');
+    }
+  }
   return { id: data, token, resumePath: `/quick/${data}#key=${token}` };
 });
 
@@ -79,13 +90,15 @@ export const completeQuickV2Assessment = createServerFn({ method: 'POST' }).inpu
     token_hash: tokenHash,
     customer_name: data.customer_name,
     business_name: data.business_name,
-    customer_email: data.customer_email,
+    customer_email: before.customer_email ?? data.customer_email,
     customer_phone: data.customer_phone,
     privacy_accepted: data.privacy_accepted,
     report_accepted: data.report_accepted,
   } });
   if (error) { console.error('[quick-complete]', error.message); throw new Error('Мэдээллээ бүрэн оруулж, бүх 15 асуултад хариулсан эсэхээ шалгана уу.'); }
   await saveQuickContactToCrm(data.id);
+  try { await requestOriginalEmailVerification(data.id); }
+  catch { console.error('[quick-email-verification] Verification send unavailable; customer can retry without losing payment access.'); }
   return createQuickInvoiceForAssessment(data.id, data.token, PUBLIC_SITE_ORIGIN, qpayConfig());
 });
 
@@ -97,7 +110,10 @@ export const createQuickV2Invoice = createServerFn({ method: 'POST' }).inputVali
 export const verifyQuickV2Payment = createServerFn({ method: 'POST' }).inputValidator(quickV2AccessSchema).handler(async ({ data }) => {
   await quickRateLimit(fingerprint(), `verify:${data.id}`, 600);
   const detail = await verifyQuickPaymentByAccess(data.id, data.token, qpayConfig());
-  // Return provider-verified payment immediately; PDF preparation is a separate request.
+  if (detail.payment_status === 'PAID' && detail.payment?.provider === 'qpay') {
+    await startQuickReportJob(data.id);
+  }
+  // Only dispatch is awaited; the PDF runs durably, independently of this response.
   return detail;
 });
 
@@ -115,7 +131,9 @@ export const generateQuickV2Report = createServerFn({ method: 'POST' }).inputVal
   const detail = await readQuickPublic(data.id, data.token);
   if (detail.payment_status !== 'PAID') throw new Error('Тайлан үүсгэхийн өмнө төлбөр баталгаажна.');
   await quickRateLimit(fingerprint(), `report:${data.id}`, 10);
-  await generateQuickReportForAssessment(data.id, PUBLIC_SITE_ORIGIN);
+  if (detail.report?.status !== 'generated') {
+    await startQuickReportJob(data.id, detail.report?.attempts ?? 0);
+  }
   return readQuickPublic(data.id, data.token);
 });
 

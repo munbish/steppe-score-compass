@@ -1,5 +1,6 @@
 import { quickV2PublicDetailSchema, type QuickV2PublicDetail } from './quick-v2';
 import { checkQPayPayment, createQPayInvoice, type QPayConfig } from './qpay.server';
+import { reportIsStale } from './quick-report-state';
 
 async function admin() {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
@@ -20,7 +21,21 @@ export async function readQuickPublic(id: string, token: string): Promise<QuickV
   const client = await admin();
   const { data, error } = await client.rpc('get_quick_public_assessment', { _id: id, _token_hash: tokenHash });
   if (error || !data) throw new Error('Үнэлгээ олдсонгүй эсвэл үргэлжлүүлэх холбоос хүчингүй байна.');
-  return quickV2PublicDetailSchema.parse(data);
+  const detail = quickV2PublicDetailSchema.parse(data);
+  const [assessmentEmail, reportEmail] = await Promise.all([
+    client.from('quick_assessments').select('report_email_verified_at').eq('id', id).single(),
+    client.from('quick_report_records').select('email_status,email_sent_at,email_resend_count').eq('assessment_id', id).eq('report_version', detail.scoring_version).maybeSingle(),
+  ]);
+  if (assessmentEmail.error || reportEmail.error) throw new Error('Тайлангийн илгээлтийн төлөв уншигдсангүй.');
+  detail.email = { verified: Boolean(assessmentEmail.data?.report_email_verified_at), status: reportEmail.data?.email_status ?? 'NOT_QUEUED',
+    sent_at: reportEmail.data?.email_sent_at ?? null, resend_count: reportEmail.data?.email_resend_count ?? 0 };
+  if (detail.report?.status === 'generating') {
+    const { data: report, error: reportError } = await client.from('quick_report_records').select('updated_at')
+      .eq('assessment_id', id).eq('report_version', detail.scoring_version).single();
+    if (reportError) throw new Error('Тайлангийн төлөв уншигдсангүй.');
+    if (report && reportIsStale(detail.report.status, report.updated_at)) detail.report.status = 'interrupted';
+  }
+  return detail;
 }
 export async function createQuickInvoiceForAssessment(id: string, token: string, origin: string, config: QPayConfig) {
   let detail = await readQuickPublic(id, token);

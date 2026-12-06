@@ -108,6 +108,7 @@ export const quickV2PublicDetailSchema = z.object({
     ebarimt_consumer_no: z.string().nullable().optional(),
   }).nullable(),
   report: z.object({ status: z.string(), generated_at: z.string().nullable(), attempts: z.number().int() }).nullable(),
+  email: z.object({ verified: z.boolean(), status: z.string(), sent_at: z.string().nullable(), resend_count: z.number().int() }).optional(),
 });
 export type QuickV2PublicDetail = z.infer<typeof quickV2PublicDetailSchema>;
 
