@@ -10,10 +10,11 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import path from "node:path";
 import { mcpPlugin } from '@lovable.dev/mcp-js/stacks/tanstack/vite';
+import { workflowsPlugin } from '@lovable.dev/workflows-sdk/vite';
 
 export default defineConfig({
   vite: {
-    plugins: [mcpPlugin()],
+    plugins: [mcpPlugin(), workflowsPlugin()],
     resolve: {
       alias: [
         { find: "entities/lib/decode.js", replacement: path.resolve("node_modules/entities/lib/decode.js") },

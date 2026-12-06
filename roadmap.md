@@ -1,4 +1,5 @@
 # FOOD BIZ SCORE MVP
+- [x] Create an hourly missing paid Quick Score report workflow with payment eligibility, single-flight protection, and safe AI failure pauses; not published or run.
 - [x] Current request: remove eBarimt issuance and fields; show paid results immediately with automatic private PDF preparation/download; save consented contacts in CRM (4 existing contacts imported; role-checked UI and stored PDF download verified; 40 focused tests passed)
 - [ ] Current request: verify a new real QPay payment through customer PDF download (requires an actual customer payment; no payment fabricated)
 - [x] Agent integrations: protected OAuth consent, three caller-scoped read tools and browser-local history tool; catalog, 25 tests, anonymous 401, signed-in screen and local return checked without publishing

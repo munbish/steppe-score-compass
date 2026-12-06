@@ -994,6 +994,37 @@ export type Database = {
           },
         ]
       }
+      quick_report_recovery_controls: {
+        Row: {
+          id: boolean
+          last_outcome: string | null
+          lease_expires_at: string | null
+          lease_token: string | null
+          next_run_at: string | null
+          paused_reason: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          last_outcome?: string | null
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          next_run_at?: string | null
+          paused_reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          last_outcome?: string | null
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          next_run_at?: string | null
+          paused_reason?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       quick_score_results: {
         Row: {
           assessment_id: string
@@ -1320,6 +1351,10 @@ export type Database = {
       accessible_org_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
+      }
+      acquire_quick_report_recovery: {
+        Args: { _token: string }
+        Returns: boolean
       }
       benchmark_summary: {
         Args: { _business_type: string; _location?: string; _period?: string }

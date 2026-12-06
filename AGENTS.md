@@ -58,3 +58,5 @@ use the editor.
 - OAuth consent uses the browser auth SDK and canonical local return paths across password, signup and existing social login; browser history tools live in the owning screen with fail-open static telemetry.
 - Quick Score report Top improvements are selected in code (src/lib/quick-recommendations.ts): related questions merge into one business-problem theme, ranked by answer severity then risk group, only below-top answers count; the AI writes wording for given IDs only. This prevents duplicate or invented findings.
 - Quick Score PDF uses a flowing writer with measured, unsplittable cards and computed page numbers; never fixed card heights or hardcoded page totals, so long Mongolian text cannot overlap.
+- Paid-report recovery runs hourly through the registered App Workflow, one real-payment report per run with a database lease and persistent failure pauses; saved AI content is persisted before PDF rendering so recovery never blindly repeats uncertain inference.
+- The SDK-emitted workflow route is owned solely to add mandatory sitemap exclusion; preserve its createStepsHandler authentication and do not replace workflow execution plumbing.

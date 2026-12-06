@@ -474,6 +474,10 @@ export async function generateQuickReportForAssessment(assessmentId: string, ori
     } else if (legacyContent?.success) {
       content = fromLegacy(legacyContent.data);
     } else {
+      // Shared guard: customer retries must not bypass a recovery credit/access pause.
+      const { data: recoveryControl, error: recoveryControlError } = await supabaseAdmin.from('quick_report_recovery_controls').select('paused_reason,next_run_at').eq('id', true).single();
+      if (recoveryControlError) throw new Error('Could not read report generation availability');
+      if (recoveryControl.paused_reason || recoveryControl.next_run_at && Date.parse(recoveryControl.next_run_at) > Date.now()) throw new Error('Report generation is paused for review or deferred');
       const stream = await streamResponse({
         model: 'openai/gpt-6.1-sol',
         instructions: quickReportInstructions,
@@ -491,6 +495,9 @@ export async function generateQuickReportForAssessment(assessmentId: string, ori
       }
       content = mergeRecommendations(aiContentSchema.parse(JSON.parse(output)), candidates);
     }
+    // Save successful AI output before rendering/uploading: recovery can reuse it without another model call.
+    const { error: contentError } = await supabaseAdmin.from('quick_report_records').update({ report_content: content }).eq('assessment_id', assessmentId).eq('report_version', version).eq('report_status', 'generating');
+    if (contentError) throw new Error('Report content save failed');
     const pdf = await buildPdf({
       assessmentId,
       businessName: assessment.business_name,
@@ -511,6 +518,6 @@ export async function generateQuickReportForAssessment(assessmentId: string, ori
   } catch (error) {
     const message = error instanceof Error ? error.message.slice(0, 500) : 'Unknown report generation failure';
     await supabaseAdmin.from('quick_report_records').update({ report_status: 'failed', last_error: message }).eq('assessment_id', assessmentId).eq('report_version', version).eq('report_status', 'generating');
-    throw new Error('Тайлан үүсгэхэд алдаа гарлаа. Мэдээлэл хадгалагдсан тул дахин оролдох боломжтой.');
+    throw new Error('Тайлан үүсгэхэд алдаа гарлаа. Мэдээлэл хадгалагдсан тул дахин оролдох боломжтой.', { cause: error });
   }
 }

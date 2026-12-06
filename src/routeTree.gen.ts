@@ -36,6 +36,7 @@ import { Route as AuthenticatedExpressResultsIdRouteImport } from './routes/_aut
 import { Route as AuthenticatedReportIdRouteImport } from './routes/_authenticated/report.$id'
 import { Route as QuickIdReportRouteImport } from './routes/quick.$id.report'
 import { Route as ApiPublicQpayCallbackRouteImport } from './routes/api/public/qpay/callback'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
@@ -179,6 +180,12 @@ const ApiPublicQpayCallbackRoute = ApiPublicQpayCallbackRouteImport.update({
   path: '/api/public/qpay/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -217,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/report/$id': typeof AuthenticatedReportIdRoute
   '/quick/$id/report': typeof QuickIdReportRoute
   '/api/public/qpay/callback': typeof ApiPublicQpayCallbackRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
@@ -247,6 +255,7 @@ export interface FileRoutesByTo {
   '/report/$id': typeof AuthenticatedReportIdRoute
   '/quick/$id/report': typeof QuickIdReportRoute
   '/api/public/qpay/callback': typeof ApiPublicQpayCallbackRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
@@ -279,6 +288,7 @@ export interface FileRoutesById {
   '/_authenticated/report/$id': typeof AuthenticatedReportIdRoute
   '/quick/$id/report': typeof QuickIdReportRoute
   '/api/public/qpay/callback': typeof ApiPublicQpayCallbackRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
@@ -311,6 +321,7 @@ export interface FileRouteTypes {
     | '/report/$id'
     | '/quick/$id/report'
     | '/api/public/qpay/callback'
+    | '/api/workflows/$workflowId/steps'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/report/$id'
     | '/quick/$id/report'
     | '/api/public/qpay/callback'
+    | '/api/workflows/$workflowId/steps'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
   id:
@@ -372,6 +384,7 @@ export interface FileRouteTypes {
     | '/_authenticated/report/$id'
     | '/quick/$id/report'
     | '/api/public/qpay/callback'
+    | '/api/workflows/$workflowId/steps'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
   fileRoutesById: FileRoutesById
@@ -390,6 +403,7 @@ export interface RootRouteChildren {
   QuickIdRoute: typeof QuickIdRouteWithChildren
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicQpayCallbackRoute: typeof ApiPublicQpayCallbackRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
@@ -585,6 +599,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicQpayCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -663,6 +684,7 @@ const rootRouteChildren: RootRouteChildren = {
   QuickIdRoute: QuickIdRouteWithChildren,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicQpayCallbackRoute: ApiPublicQpayCallbackRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
