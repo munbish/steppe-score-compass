@@ -1,4 +1,6 @@
 # FOOD BIZ SCORE MVP
+- [ ] Current request: finish Google Search Console verification and sitemap submission for the published site; request approval before any required publish.
+- [ ] Central CRM master brief: read-only existing-system audit, database mapping and incremental migration proposal; implementation waits for audit approval and Google authorization.
 - [x] Create an hourly missing paid Quick Score report workflow with payment eligibility, single-flight protection, and safe AI failure pauses; not published or run.
 - [x] Current request: remove eBarimt issuance and fields; show paid results immediately with automatic private PDF preparation/download; save consented contacts in CRM (4 existing contacts imported; role-checked UI and stored PDF download verified; 40 focused tests passed)
 - [ ] Current request: verify a new real QPay payment through customer PDF download (requires an actual customer payment; no payment fabricated)

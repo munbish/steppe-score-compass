@@ -84,6 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "YqEh8WRvsu-SzQhxzxBC18C67d8I38CG4wAKcc8a49U" },
       { title: "FOOD BIZ SCORE MONGOLIA" },
       { name: "description", content: "Монголын хүнсний үйлчилгээний бизнесийн үнэлгээ." },
       { property: "og:title", content: "FOOD BIZ SCORE MONGOLIA" },
